@@ -1,0 +1,6 @@
+@Ecommerce_Revision_HostAddress = http://localhost:5226
+
+GET {{Ecommerce_Revision_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
