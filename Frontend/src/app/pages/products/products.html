@@ -1,0 +1,30 @@
+<section class="products-page">
+
+  <h1>Our Products</h1>
+
+  <p>{{ pageMessage }}</p>
+
+  <h3>Cart Items: {{ cartCount }}</h3>
+
+  <input type="text"
+         [(ngModel)]="searchText"
+         placeholder="Search products..."
+         class="search-box">
+
+  <div class="product-container">
+
+    @for (product of filteredProducts; track product.productId) {
+
+    <app-product-card [product]="product"
+                      (addToCart)="onAddToCart($event)">
+    </app-product-card>
+
+    } @empty {
+
+    <p>No products found.</p>
+
+    }
+
+  </div>
+
+</section>

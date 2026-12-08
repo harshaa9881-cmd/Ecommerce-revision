@@ -1,0 +1,28 @@
+.home {
+  text-align: center;
+  padding: 100px 20px;
+}
+
+  .home h1 {
+    font-size: 36px;
+    color: #1e293b;
+  }
+
+  .home p {
+    color: #64748b;
+    font-size: 18px;
+    margin: 20px 0;
+  }
+
+.shop-button {
+  display: inline-block;
+  background-color: #2563eb;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+  .shop-button:hover {
+    background-color: #1d4ed8;
+  }

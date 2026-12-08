@@ -1,0 +1,18 @@
+<div class="product-card">
+
+  <h3>{{ product.productName }}</h3>
+
+  <p>{{ product.description }}</p>
+
+  <h4>₹{{ product.price }}</h4>
+
+  <p>Available Stock: {{ product.stockQuantity }}</p>
+
+  <button (click)="onAddToCart()"
+          [disabled]="product.stockQuantity <= 0">
+
+    Add to Cart
+
+  </button>
+
+</div>
