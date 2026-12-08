@@ -1,4 +1,7 @@
-
+using Ecommerce_Revision.Repositories;
+using Ecommerce_Revision.Repositories.Interfaces;
+using Ecommerce_Revision.Services;
+using Ecommerce_Revision.Services.Interfaces;
 using Ecommerce_Revision.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +18,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
 var app = builder.Build();
+
 
 // Configure HTTP request pipeline
 if (app.Environment.IsDevelopment())
