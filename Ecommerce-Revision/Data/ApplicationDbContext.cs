@@ -105,6 +105,9 @@ public class ApplicationDbContext : DbContext
 
             entity.Property(c => c.Description)
                 .HasMaxLength(500);
+
+            entity.Property(c => c.IsActive)
+                .HasDefaultValue(true);
         });
 
         // Product configuration
@@ -121,6 +124,9 @@ public class ApplicationDbContext : DbContext
 
             entity.Property(p => p.Price)
                 .HasPrecision(18, 2);
+
+            entity.Property(p => p.IsActive)
+                .HasDefaultValue(true);
 
             entity.ToTable(t =>
             {

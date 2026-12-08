@@ -1,4 +1,5 @@
-﻿namespace Ecommerce_Revision.Models;
+﻿
+namespace Ecommerce_Revision.Models;
 
 public class Product
 {
@@ -13,6 +14,9 @@ public class Product
     public decimal Price { get; set; }
 
     public int StockQuantity { get; set; }
+
+    // Indicates whether the product is available for sale.
+    public bool IsActive { get; set; } = true;
 
     // Navigation properties
     public Category Category { get; set; } = null!;
