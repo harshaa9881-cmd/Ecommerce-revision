@@ -1,109 +1,113 @@
+
+using Ecommerce_Revision.DTOs;
 using Ecommerce_Revision.Models;
 using Ecommerce_Revision.Repositories.Interfaces;
 using Ecommerce_Revision.Services;
 using Moq;
+using Xunit;
 
-namespace Ecommerce_Revision.Tests.Services
+namespace Ecommerce_Revision.Tests.Services;
+
+public class CategoryServiceTests
 {
-    public class CategoryServiceTests
+    private readonly Mock<ICategoryRepository> _repositoryMock;
+    private readonly CategoryService _service;
+
+    public CategoryServiceTests()
     {
-        private readonly Mock<ICategoryRepository> _repositoryMock;
-        private readonly CategoryService _categoryService;
+        _repositoryMock = new Mock<ICategoryRepository>();
+        _service = new CategoryService(_repositoryMock.Object);
+    }
 
-        public CategoryServiceTests()
+    [Fact]
+    public async Task CreateCategoryAsync_ValidData_CreatesCategory()
+    {
+        var dto = new CategoryCreateDto
         {
-            _repositoryMock = new Mock<ICategoryRepository>();
+            CategoryName = "Electronics",
+            Description = "Electronic products"
+        };
 
-            _categoryService = new CategoryService(
-                _repositoryMock.Object
-            );
-        }
+        _repositoryMock
+            .Setup(r => r.GetByNameAsync("Electronics"))
+            .ReturnsAsync((Category?)null);
 
-        [Fact]
-        public async Task GetAllCategoriesAsync_ReturnsAllCategories()
+        Category? savedCategory = null;
+
+        _repositoryMock
+            .Setup(r => r.AddAsync(It.IsAny<Category>()))
+            .Callback<Category>(category => savedCategory = category)
+            .Returns(Task.CompletedTask);
+
+        var result = await _service.CreateCategoryAsync(dto);
+
+        Assert.Equal("Electronics", result.CategoryName);
+        Assert.True(result.IsActive);
+        Assert.NotNull(savedCategory);
+        _repositoryMock.Verify(
+            r => r.AddAsync(It.IsAny<Category>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateCategoryAsync_DuplicateName_ThrowsException()
+    {
+        var existing = new Category
         {
-            // Arrange
-            var categories = new List<Category>
-            {
-                new Category
-                {
-                    CategoryId = 1,
-                    CategoryName = "Electronics"
-                },
-                new Category
-                {
-                    CategoryId = 2,
-                    CategoryName = "Clothing"
-                }
-            };
+            CategoryId = 1,
+            CategoryName = "Electronics"
+        };
 
-            _repositoryMock
-                .Setup(repo => repo.GetAllAsync())
-                .ReturnsAsync(categories);
+        _repositoryMock
+            .Setup(r => r.GetByNameAsync("Electronics"))
+            .ReturnsAsync(existing);
 
-            // Act
-            var result = await _categoryService.GetAllCategoriesAsync();
-
-            // Assert
-            Assert.NotNull(result);
-            Assert.Equal(2, result.Count());
-
-            _repositoryMock.Verify(
-                repo => repo.GetAllAsync(),
-                Times.Once
-            );
-        }
-
-        [Fact]
-        public async Task GetCategoryByIdAsync_WithValidId_ReturnsCategory()
+        var dto = new CategoryCreateDto
         {
-            // Arrange
-            var category = new Category
-            {
-                CategoryId = 1,
-                CategoryName = "Electronics"
-            };
+            CategoryName = "Electronics"
+        };
 
-            _repositoryMock
-                .Setup(repo => repo.GetByIdAsync(1))
-                .ReturnsAsync(category);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.CreateCategoryAsync(dto));
 
-            // Act
-            var result = await _categoryService.GetCategoryByIdAsync(1);
+        _repositoryMock.Verify(
+            r => r.AddAsync(It.IsAny<Category>()), Times.Never);
+    }
 
-            // Assert
-            Assert.NotNull(result);
-            Assert.Equal("Electronics", result.CategoryName);
-        }
-
-        [Fact]
-        public async Task GetCategoryByIdAsync_WithInvalidId_ReturnsNull()
+    [Fact]
+    public async Task UpdateCategoryAsync_InvalidId_ReturnsFalse()
+    {
+        var dto = new CategoryUpdateDto
         {
-            // Act
-            var result = await _categoryService.GetCategoryByIdAsync(0);
+            CategoryName = "Updated",
+            IsActive = true
+        };
 
-            // Assert
-            Assert.Null(result);
+        var result = await _service.UpdateCategoryAsync(0, dto);
 
-            _repositoryMock.Verify(
-                repo => repo.GetByIdAsync(It.IsAny<int>()),
-                Times.Never
-            );
-        }
+        Assert.False(result);
+    }
 
-        [Fact]
-        public async Task GetCategoryByIdAsync_WhenCategoryDoesNotExist_ReturnsNull()
+    [Fact]
+    public async Task DeleteCategoryAsync_HasProducts_ThrowsException()
+    {
+        var category = new Category
         {
-            // Arrange
-            _repositoryMock
-                .Setup(repo => repo.GetByIdAsync(100))
-                .ReturnsAsync((Category?)null);
+            CategoryId = 1,
+            CategoryName = "Electronics"
+        };
 
-            // Act
-            var result = await _categoryService.GetCategoryByIdAsync(100);
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(1))
+            .ReturnsAsync(category);
 
-            // Assert
-            Assert.Null(result);
-        }
+        _repositoryMock
+            .Setup(r => r.HasProductsAsync(1))
+            .ReturnsAsync(true);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _service.DeleteCategoryAsync(1));
+
+        _repositoryMock.Verify(
+            r => r.DeleteAsync(It.IsAny<Category>()), Times.Never);
     }
 }
