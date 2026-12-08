@@ -1,0 +1,226 @@
+
+<section class="container py-5">
+
+  <!-- Page heading -->
+  <div class="mb-4">
+    <h1 class="fw-bold mb-1">Category Management</h1>
+    <p class="text-secondary">
+      Create and manage your product categories.
+    </p>
+  </div>
+
+  <!-- Notifications -->
+  @if (successMessage) {
+  <div class="alert alert-success alert-dismissible fade show">
+    {{ successMessage }}
+    <button type="button"
+            class="btn-close"
+            (click)="successMessage = ''">
+    </button>
+  </div>
+  }
+
+  @if (errorMessage) {
+  <div class="alert alert-danger alert-dismissible fade show">
+    {{ errorMessage }}
+    <button type="button"
+            class="btn-close"
+            (click)="errorMessage = ''">
+    </button>
+  </div>
+  }
+
+  <div class="row g-4">
+
+    <!-- Category form -->
+    <div class="col-12 col-lg-4">
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+          <h5 class="fw-bold mb-4">
+            {{ editingCategoryId === null ? 'Add Category' : 'Edit Category' }}
+          </h5>
+
+          <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
+
+            <div class="mb-3">
+              <label for="categoryName" class="form-label">
+                Category Name
+              </label>
+
+              <input id="categoryName"
+                     type="text"
+                     class="form-control"
+                     name="categoryName"
+                     [(ngModel)]="categoryName"
+                     required
+                     maxlength="100"
+                     placeholder="Enter category name">
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">
+                Description
+              </label>
+
+              <textarea id="description"
+                        class="form-control"
+                        name="description"
+                        [(ngModel)]="description"
+                        maxlength="500"
+                        rows="4"
+                        placeholder="Enter category description">
+              </textarea>
+            </div>
+
+            @if (editingCategoryId !== null) {
+            <div class="form-check mb-3">
+              <input id="isActive"
+                     type="checkbox"
+                     class="form-check-input"
+                     name="isActive"
+                     [(ngModel)]="isActive">
+
+              <label for="isActive" class="form-check-label">
+                Active Category
+              </label>
+            </div>
+            }
+
+            <button type="submit"
+                    class="btn btn-primary w-100"
+                    [disabled]="categoryForm.invalid || isSaving">
+
+              @if (isSaving) {
+              Saving...
+              } @else {
+              {{ editingCategoryId === null ? 'Create Category' : 'Update Category' }}
+              }
+
+            </button>
+
+            @if (editingCategoryId !== null) {
+            <button type="button"
+                    class="btn btn-outline-secondary w-100 mt-2"
+                    (click)="resetForm()">
+              Cancel
+            </button>
+            }
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Category list -->
+    <div class="col-12 col-lg-8">
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0">Categories</h5>
+
+            <span class="badge bg-primary">
+              {{ categories.length }} Total
+            </span>
+          </div>
+
+          @if (isLoading) {
+          <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-secondary mt-2">Loading categories...</p>
+          </div>
+          } @else {
+
+          @if (categories.length > 0) {
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+              <thead class="table-light">
+                <tr>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (category of categories; track category.categoryId) {
+                <tr>
+
+                  <td class="fw-semibold">
+                    {{ category.categoryName }}
+                  </td>
+
+                  <td>
+                    {{ category.description || '—' }}
+                  </td>
+
+                  <td>
+                    @if (category.isActive) {
+                    <span class="badge bg-success">Active</span>
+                    } @else {
+                    <span class="badge bg-secondary">Inactive</span>
+                    }
+                  </td>
+
+                  <td class="text-end">
+                    <div class="d-flex justify-content-end gap-2">
+
+                      <button class="btn btn-sm btn-outline-primary"
+                              type="button"
+                              (click)="editCategory(category)">
+                        Edit
+                      </button>
+
+                      <button class="btn btn-sm btn-outline-secondary"
+                              type="button"
+                              (click)="toggleCategoryStatus(category)">
+                        {{ category.isActive ? 'Deactivate' : 'Activate' }}
+                      </button>
+
+                      <button class="btn btn-sm btn-outline-danger"
+                              type="button"
+                              (click)="deleteCategory(category)">
+                        Delete
+                      </button>
+
+                    </div>
+                  </td>
+
+                </tr>
+                }
+              </tbody>
+
+            </table>
+          </div>
+
+          } @else {
+
+          <div class="text-center py-5">
+            <h6 class="text-secondary">No categories available</h6>
+            <p class="text-secondary mb-0">
+              Create your first category using the form.
+            </p>
+          </div>
+
+          }
+
+          }
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

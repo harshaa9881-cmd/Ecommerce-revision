@@ -1,31 +1,18 @@
+
 .navbar {
-  background-color: #1e293b;
-  padding: 18px 30px;
+  min-height: 68px;
 }
 
-.container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.navbar-brand {
+  letter-spacing: 0.3px;
 }
 
-.brand {
-  color: white;
-  font-size: 22px;
-  font-weight: bold;
-  text-decoration: none;
+.nav-link {
+  margin-left: 12px;
+  font-weight: 500;
 }
 
-.nav-links {
-  display: flex;
-  gap: 25px;
-}
-
-  .nav-links a {
-    color: white;
-    text-decoration: none;
+  .nav-link.active {
+    color: #ffffff;
+    font-weight: 700;
   }
-
-    .nav-links a:hover {
-      color: #38bdf8;
-    }

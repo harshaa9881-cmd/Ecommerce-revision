@@ -1,8 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Product } from '../../models/product';
+import { Product, ProductCreate, ProductUpdate } from '../../models/product';
+import { Category } from '../../models/category';
+
 import { ProductCard } from '../../components/product-card/product-card';
+import { ProductService } from '../../services/product.service';
+import { CategoryService } from '../../services/category.service';
 
 @Component({
   selector: 'app-products',
@@ -13,52 +18,224 @@ import { ProductCard } from '../../components/product-card/product-card';
 })
 export class Products implements OnInit {
 
-  products: Product[] = [
-    {
-      productId: 1,
-      productName: 'Laptop',
-      description: 'High performance laptop',
-      price: 55000,
-      stockQuantity: 10
-    },
-    {
-      productId: 2,
-      productName: 'Smartphone',
-      description: 'Latest smartphone',
-      price: 25000,
-      stockQuantity: 15
-    },
-    {
-      productId: 3,
-      productName: 'Headphones',
-      description: 'Wireless headphones',
-      price: 2500,
-      stockQuantity: 0
-    }
-  ];
+  private productService = inject(ProductService);
+  private categoryService = inject(CategoryService);
+
+  products: Product[] = [];
+  categories: Category[] = [];
 
   searchText = '';
-
   cartCount = 0;
 
-  pageMessage = '';
+  // Product form fields
+  productName = '';
+  description = '';
+  price: number | null = null;
+  stockQuantity: number | null = null;
+  categoryId: number | null = null;
+  isActive = true;
+
+  editingProductId: number | null = null;
+
+  isLoading = false;
+  isSaving = false;
+
+  errorMessage = '';
+  successMessage = '';
+  categoryErrorMessage = '';
 
   ngOnInit(): void {
-    this.pageMessage = 'Products loaded successfully.';
+    this.loadProducts();
+    this.loadCategories();
   }
 
+  // Retrieve products from the backend
+  loadProducts(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.productService.getAllProducts().subscribe({
+      next: (response) => {
+        this.products = response;
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading products:', error);
+
+        this.errorMessage =
+          error.error?.message ||
+          'Unable to load products. Please try again later.';
+
+        this.isLoading = false;
+      }
+    });
+  }
+
+  // Retrieve categories for the product form
+  loadCategories(): void {
+    this.categoryService.getAllCategories().subscribe({
+      next: (response) => {
+        this.categories = response.filter(category => category.isActive);
+      },
+      error: (error) => {
+        console.error('Error loading categories:', error);
+
+        this.categoryErrorMessage =
+          error.error?.message || 'Unable to load categories.';
+      }
+    });
+  }
+
+  // Filter active products using the search text
   get filteredProducts(): Product[] {
+    const search = this.searchText.trim().toLowerCase();
+
     return this.products.filter(product =>
-      product.productName
-        .toLowerCase()
-        .includes(this.searchText.toLowerCase())
+      product.isActive &&
+      (
+        product.productName.toLowerCase().includes(search) ||
+        (product.description ?? '').toLowerCase().includes(search) ||
+        (product.category?.categoryName ?? '').toLowerCase().includes(search)
+      )
     );
   }
 
+  // Create a new product or update an existing product
+  saveProduct(): void {
+    const name = this.productName.trim();
+
+    if (!name) {
+      this.errorMessage = 'Product name is required.';
+      return;
+    }
+
+    if (
+      this.price === null ||
+      this.price <= 0 ||
+      this.stockQuantity === null ||
+      this.stockQuantity < 0 ||
+      this.categoryId === null
+    ) {
+      this.errorMessage =
+        'Enter a valid price, stock quantity, and category.';
+      return;
+    }
+
+    this.isSaving = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const productData: ProductCreate = {
+      productName: name,
+      description: this.description.trim() || null,
+      price: this.price,
+      stockQuantity: this.stockQuantity,
+      categoryId: this.categoryId
+    };
+
+    if (this.editingProductId === null) {
+
+      this.productService.createProduct(productData).subscribe({
+        next: () => {
+          this.successMessage = 'Product created successfully.';
+          this.resetForm();
+          this.loadProducts();
+        },
+        error: (error) => {
+          this.handleSaveError(error);
+        }
+      });
+
+    } else {
+
+      const updatedProduct: ProductUpdate = {
+        ...productData,
+        isActive: this.isActive
+      };
+
+      this.productService.updateProduct(
+        this.editingProductId,
+        updatedProduct
+      ).subscribe({
+        next: () => {
+          this.successMessage = 'Product updated successfully.';
+          this.resetForm();
+          this.loadProducts();
+        },
+        error: (error) => {
+          this.handleSaveError(error);
+        }
+      });
+
+    }
+  }
+
+  // Load the selected product into the form
+  editProduct(product: Product): void {
+    this.editingProductId = product.productId;
+    this.productName = product.productName;
+    this.description = product.description ?? '';
+    this.price = product.price;
+    this.stockQuantity = product.stockQuantity;
+    this.categoryId = product.categoryId;
+    this.isActive = product.isActive;
+
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
+  // Delete a product
+  deleteProduct(product: Product): void {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${product.productName}"?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.productService.deleteProduct(product.productId).subscribe({
+      next: () => {
+        this.successMessage = 'Product deleted successfully.';
+        this.loadProducts();
+      },
+      error: (error) => {
+        this.errorMessage =
+          error.error?.message || 'Unable to delete product.';
+      }
+    });
+  }
+
+  // Handle API errors while saving
+  private handleSaveError(error: any): void {
+    console.error('Error saving product:', error);
+
+    this.errorMessage =
+      error.error?.message || 'Unable to save product.';
+
+    this.isSaving = false;
+  }
+
+  // Clear the product form
+  resetForm(): void {
+    this.productName = '';
+    this.description = '';
+    this.price = null;
+    this.stockQuantity = null;
+    this.categoryId = null;
+    this.isActive = true;
+
+    this.editingProductId = null;
+    this.isSaving = false;
+  }
+
+  // Handle Add to Cart event
   onAddToCart(product: Product): void {
     this.cartCount++;
 
     console.log(product.productName + ' added to cart');
   }
-
 }

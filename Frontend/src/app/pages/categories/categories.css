@@ -1,0 +1,27 @@
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.table th {
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: #495057;
+}
+
+.table td {
+  font-size: 0.9rem;
+}
+
+.form-control {
+  padding: 0.7rem 0.85rem;
+}
+
+.btn {
+  border-radius: 7px;
+}

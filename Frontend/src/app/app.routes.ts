@@ -1,7 +1,9 @@
+
 import { Routes } from '@angular/router';
 
 import { Home } from './pages/home/home';
 import { Products } from './pages/products/products';
+import { Categories } from './pages/categories/categories';
 
 export const routes: Routes = [
 
@@ -13,6 +15,11 @@ export const routes: Routes = [
   {
     path: 'products',
     component: Products
+  },
+
+  {
+    path: 'categories',
+    component: Categories
   },
 
   {
