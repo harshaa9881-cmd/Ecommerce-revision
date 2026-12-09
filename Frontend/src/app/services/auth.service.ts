@@ -24,11 +24,15 @@ export class AuthService {
   }
 
   get token(): string | null {
-    return this.currentUser()?.token ?? null;
+    return this.isTokenValid()
+      ? this.currentUser()?.token ?? null
+      : null;
   }
 
   get customerId(): number | null {
-    return this.currentUser()?.customerId ?? null;
+    return this.isLoggedIn
+      ? this.currentUser()?.customerId ?? null
+      : null;
   }
 
   get isLoggedIn(): boolean {
@@ -36,7 +40,7 @@ export class AuthService {
   }
 
   get isAdmin(): boolean {
-    return this.getRoleFromToken() === 'Admin';
+    return this.hasRole('Admin');
   }
 
   register(data: RegisterRequest): Observable<AuthResponse> {
