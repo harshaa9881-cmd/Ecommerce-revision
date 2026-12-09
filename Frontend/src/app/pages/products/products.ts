@@ -2,17 +2,20 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { RouterLink } from '@angular/router';
+
 import { Product, ProductCreate, ProductUpdate } from '../../models/product';
 import { Category } from '../../models/category';
 
 import { ProductCard } from '../../components/product-card/product-card';
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
+import { CartService } from '../../services/cart.service';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [FormsModule, ProductCard],
+  imports: [FormsModule, ProductCard, RouterLink],
   templateUrl: './products.html',
   styleUrl: './products.css'
 })
@@ -21,8 +24,14 @@ export class Products implements OnInit {
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
 
+  private cartService = inject(CartService);
+  private customerId = 1;
+
   products: Product[] = [];
   categories: Category[] = [];
+
+  cartMessage = '';
+  cartErrorMessage = '';
 
   searchText = '';
   cartCount = 0;
@@ -43,6 +52,7 @@ export class Products implements OnInit {
   errorMessage = '';
   successMessage = '';
   categoryErrorMessage = '';
+  pageMessage: any;
 
   ngOnInit(): void {
     this.loadProducts();
@@ -234,8 +244,24 @@ export class Products implements OnInit {
 
   // Handle Add to Cart event
   onAddToCart(product: Product): void {
-    this.cartCount++;
+    this.cartMessage = '';
+    this.cartErrorMessage = '';
 
-    console.log(product.productName + ' added to cart');
+    this.cartService.addItem(
+      this.customerId,
+      product.productId,
+      1
+    ).subscribe({
+      next: (cart) => {
+        this.cartCount = cart.totalQuantity;
+        this.cartMessage = `${product.productName} added to cart.`;
+      },
+      error: (error) => {
+        console.error('Error adding product to cart:', error);
+
+        this.cartErrorMessage =
+          error.error?.message || 'Unable to add product to cart.';
+      }
+    });
   }
 }

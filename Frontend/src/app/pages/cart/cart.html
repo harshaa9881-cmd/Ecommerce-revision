@@ -1,0 +1,123 @@
+
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="fw-bold mb-1">Shopping Cart</h1>
+      <p class="text-secondary mb-0">
+        Review and manage your selected products.
+      </p>
+    </div>
+    @if (cart) {
+    <span class="badge bg-primary fs-6 p-3">
+      {{ cart.totalQuantity }} Items
+    </span>
+    }
+  </div>
+
+  @if (successMessage) {
+  <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  @if (isLoading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="text-secondary mt-3">Loading your cart...</p>
+  </div>
+  } @else if (cart && cart.items.length > 0) {
+  <div class="row g-4">
+    <div class="col-lg-8">
+      @for (item of cart.items; track item.cartItemId) {
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+          <div class="row align-items-center g-3">
+            <div class="col-md-5">
+              <h5 class="fw-semibold mb-1">
+                {{ item.productName }}
+              </h5>
+              <p class="text-secondary mb-0">
+                {{ item.unitPrice | currency:'INR' }}
+                per item
+              </p>
+            </div>
+
+            <div class="col-md-4">
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm"
+                        type="button"
+                        [disabled]="item.quantity <= 1"
+                        (click)="decreaseQuantity(item)">
+                  -
+                </button>
+
+                <span class="fw-semibold px-2">
+                  {{ item.quantity }}
+                </span>
+
+                <button class="btn btn-outline-secondary btn-sm"
+                        type="button"
+                        (click)="increaseQuantity(item)">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-3 text-md-end">
+              <p class="fw-bold mb-2">
+                {{ item.subtotal | currency:'INR' }}
+              </p>
+              <button type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      (click)="removeItem(item)">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h4 class="fw-bold mb-3">Order Summary</h4>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-secondary">Total items</span>
+            <span>{{ cart.totalQuantity }}</span>
+          </div>
+
+          <hr>
+
+          <div class="d-flex justify-content-between">
+            <span class="fw-semibold">Total amount</span>
+            <span class="fw-bold fs-5 text-primary">
+              {{ cart.totalAmount | currency:'INR' }}
+            </span>
+          </div>
+
+          <p class="text-secondary small mt-3 mb-0">
+            Checkout will be added in a later step.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  } @else if (cart && cart.items.length === 0) {
+  <div class="text-center py-5">
+    <h3 class="fw-semibold">Your cart is empty</h3>
+    <p class="text-secondary">
+      Browse products and add something to your cart.
+    </p>
+    <a routerLink="/products" class="btn btn-primary">
+      Browse Products
+    </a>
+  </div>
+  }
+</section>

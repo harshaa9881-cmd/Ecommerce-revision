@@ -13,6 +13,20 @@
     <div class="badge bg-primary fs-6 p-3 mt-3 mt-md-0">
       Cart Items: {{ cartCount }}
     </div>
+    @if (cartMessage) {
+    <div class="alert alert-success" role="alert">
+      {{ cartMessage }}
+      <a routerLink="/cart" class="alert-link ms-2">
+        View Cart
+      </a>
+    </div>
+    }
+
+    @if (cartErrorMessage) {
+    <div class="alert alert-danger" role="alert">
+      {{ cartErrorMessage }}
+    </div>
+    }
   </div>
 
   <!-- Success Message -->
