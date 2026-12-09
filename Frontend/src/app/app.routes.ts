@@ -6,6 +6,12 @@ import { Products } from './pages/products/products';
 import { Categories } from './pages/categories/categories';
 import { CartPage } from './pages/cart/cart';
 
+import { Login } from './pages/auth/login';
+import { Register } from './pages/auth/register';
+
+import { authGuard } from './guards/auth.guard';
+import { roleGuard } from './guards/role.guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -17,11 +23,22 @@ export const routes: Routes = [
   },
   {
     path: 'categories',
-    component: Categories
+    component: Categories,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Admin' }
   },
   {
     path: 'cart',
-    component: CartPage
+    component: CartPage,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'login',
+    component: Login
+  },
+  {
+    path: 'register',
+    component: Register
   },
   {
     path: '**',

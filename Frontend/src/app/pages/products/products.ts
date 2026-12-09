@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 import { Product, ProductCreate, ProductUpdate } from '../../models/product';
 import { Category } from '../../models/category';
@@ -26,6 +27,11 @@ export class Products implements OnInit {
 
   private cartService = inject(CartService);
   private customerId = 1;
+  private authService = inject(AuthService);
+
+  get isAdmin(): boolean {
+    return this.authService.isAdmin;
+  }
 
   products: Product[] = [];
   categories: Category[] = [];

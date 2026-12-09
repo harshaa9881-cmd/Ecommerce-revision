@@ -1,0 +1,113 @@
+
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-md-5">
+
+          <h2 class="fw-bold text-center mb-2">Create Account</h2>
+          <p class="text-secondary text-center mb-4">
+            Register as an Ecommerce customer.
+          </p>
+
+          @if (errorMessage) {
+          <div class="alert alert-danger" role="alert">
+            {{ errorMessage }}
+          </div>
+          }
+
+          <form #registerForm="ngForm" (ngSubmit)="onRegister()">
+
+            <div class="mb-3">
+              <label for="fullName" class="form-label">Full Name</label>
+              <input id="fullName"
+                     type="text"
+                     class="form-control"
+                     name="fullName"
+                     [(ngModel)]="fullName"
+                     required
+                     minlength="2"
+                     maxlength="100"
+                     autocomplete="name"
+                     placeholder="Enter your full name">
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input id="email"
+                     type="email"
+                     class="form-control"
+                     name="email"
+                     [(ngModel)]="email"
+                     required
+                     email
+                     maxlength="150"
+                     autocomplete="email"
+                     placeholder="Enter your email">
+            </div>
+
+            <div class="mb-3">
+              <label for="phoneNumber" class="form-label">
+                Phone Number
+              </label>
+              <input id="phoneNumber"
+                     type="tel"
+                     class="form-control"
+                     name="phoneNumber"
+                     [(ngModel)]="phoneNumber"
+                     maxlength="20"
+                     autocomplete="tel"
+                     placeholder="Enter your phone number">
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input id="password"
+                     type="password"
+                     class="form-control"
+                     name="password"
+                     [(ngModel)]="password"
+                     required
+                     minlength="8"
+                     maxlength="100"
+                     autocomplete="new-password"
+                     placeholder="At least 8 characters">
+            </div>
+
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">
+                Confirm Password
+              </label>
+              <input id="confirmPassword"
+                     type="password"
+                     class="form-control"
+                     name="confirmPassword"
+                     [(ngModel)]="confirmPassword"
+                     required
+                     autocomplete="new-password"
+                     placeholder="Re-enter your password">
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary w-100"
+                    [disabled]="registerForm.invalid || isLoading">
+
+              {{ isLoading ? 'Creating account...' : 'Register' }}
+            </button>
+
+          </form>
+
+          <p class="text-center mt-4 mb-0">
+            Already have an account?
+            <a routerLink="/login" class="text-decoration-none">
+              Login
+            </a>
+          </p>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

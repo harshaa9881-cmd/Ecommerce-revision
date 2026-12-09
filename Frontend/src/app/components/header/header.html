@@ -15,33 +15,60 @@
             aria-label="Toggle navigation">
 
       <span class="navbar-toggler-icon"></span>
-
     </button>
 
     <div class="collapse navbar-collapse" id="mainNavbar">
 
       <div class="navbar-nav ms-auto">
 
-        <a class="nav-link" routerLink="/" routerLinkActive="active"
+        <a class="nav-link"
+           routerLink="/"
+           routerLinkActive="active"
            [routerLinkActiveOptions]="{ exact: true }">
           Home
         </a>
 
-        <a class="nav-link" routerLink="/products" routerLinkActive="active">
+        <a class="nav-link"
+           routerLink="/products"
+           routerLinkActive="active">
           Products
         </a>
 
-        <a class="nav-link" routerLink="/categories" routerLinkActive="active">
+        @if (authService.isAdmin) {
+        <a class="nav-link"
+           routerLink="/categories"
+           routerLinkActive="active">
           Categories
         </a>
-        
-        <a class="nav-link" routerLink="/cart" routerLinkActive="active">
+        }
+
+        @if (authService.isLoggedIn) {
+        <a class="nav-link"
+           routerLink="/cart"
+           routerLinkActive="active">
           Cart
         </a>
 
+        <span class="navbar-text text-white ms-lg-3">
+          Hello, {{ authService.currentUser()?.fullName }}
+        </span>
+
+        <button type="button"
+                class="btn btn-outline-light btn-sm ms-lg-3 mt-2 mt-lg-0"
+                (click)="logout()">
+          Logout
+        </button>
+        } @else {
+        <a class="nav-link" routerLink="/login">
+          Login
+        </a>
+
+        <a class="nav-link" routerLink="/register">
+          Register
+        </a>
+        }
+
       </div>
-
     </div>
-
   </div>
 </nav>
