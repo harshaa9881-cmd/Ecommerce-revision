@@ -56,6 +56,15 @@ public class ApplicationDbContext : DbContext
                 .IsRequired()
                 .HasMaxLength(500);
 
+            entity.Property(c => c.Role)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("Customer");
+
+            entity.Property(c => c.IsActive)
+                .IsRequired()
+                .HasDefaultValue(true);
+
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(20);
         });

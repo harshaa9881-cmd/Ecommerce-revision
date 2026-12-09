@@ -5,6 +5,8 @@ using Ecommerce_Revision.Services;
 using Ecommerce_Revision.Services.Interfaces;
 using Ecommerce_Revision.Data;
 using Microsoft.EntityFrameworkCore;
+using Ecommerce_Revision.Models;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +49,13 @@ builder.Services.AddScoped<IProductService, ProductService>();
 // Register Cart dependencies
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
+
+//Authentication and Authorization dependencies
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IPasswordHasher<Customer>,
+    PasswordHasher<Customer>>();
 
 var app = builder.Build();
 
