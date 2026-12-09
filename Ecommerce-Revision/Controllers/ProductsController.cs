@@ -2,6 +2,7 @@
 using Ecommerce_Revision.DTOs;
 using Ecommerce_Revision.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Ecommerce_Revision.Controllers;
 
@@ -37,6 +38,7 @@ public class ProductsController : ControllerBase
     }
 
     // POST: api/Products
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> CreateProduct(ProductCreateDto dto)
     {
@@ -60,6 +62,7 @@ public class ProductsController : ControllerBase
     }
 
     // PUT: api/Products/1
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateProduct(
         int id,
@@ -85,6 +88,7 @@ public class ProductsController : ControllerBase
     }
 
     // DELETE: api/Products/1
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteProduct(int id)
     {
