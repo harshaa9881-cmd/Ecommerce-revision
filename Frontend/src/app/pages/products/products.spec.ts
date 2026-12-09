@@ -6,6 +6,8 @@ import { Products } from './products';
 import { Product } from '../../models/product';
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
+import { CartService } from '../../services/cart.service';
+import { Cart } from '../../models/cart';
 
 describe('Products', () => {
   let component: Products;
@@ -40,7 +42,17 @@ describe('Products', () => {
       isActive: true
     }
   ];
+  const mockCart: Cart = {
+    cartId: 1,
+    customerId: 1,
+    items: [],
+    totalQuantity: 1,
+    totalAmount: 55000
+  };
 
+  const cartServiceMock = {
+    addItem: vi.fn()
+  };
   const productServiceMock = {
     getAllProducts: vi.fn()
   };
@@ -51,6 +63,7 @@ describe('Products', () => {
   beforeEach(async () => {
     productServiceMock.getAllProducts.mockReturnValue(of(mockProducts));
     categoryServiceMock.getAllCategories.mockReturnValue(of([]));
+    cartServiceMock.addItem.mockReturnValue(of(mockCart));
 
     await TestBed.configureTestingModule({
       imports: [Products],
@@ -62,6 +75,10 @@ describe('Products', () => {
         {
           provide: CategoryService,
           useValue: categoryServiceMock
+        },
+        {
+          provide: CartService,
+          useValue: cartServiceMock
         }
       ]
     }).compileComponents();
@@ -104,10 +121,12 @@ describe('Products', () => {
     expect(component.filteredProducts.length).toBe(0);
   });
 
-  it('should increment cart count when a product is added', () => {
+  it('should add a product to cart and update cart count', () => {
     component.onAddToCart(mockProducts[0]);
 
+    expect(cartServiceMock.addItem).toHaveBeenCalledWith(1, 1, 1);
     expect(component.cartCount).toBe(1);
+    expect(component.cartMessage).toBe('Laptop added to cart.');
   });
 
   it('should load products successfully', () => {
