@@ -1,0 +1,41 @@
+<section class="container py-5">
+
+  <a routerLink="/products" class="btn btn-outline-secondary mb-4">
+    ← Back to Products
+  </a>
+
+  @if (isLoading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-3">Loading product details...</p>
+  </div>
+  } @else if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+  } @else if (product) {
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-md-5">
+
+      <h1 class="fw-bold">{{ product.productName }}</h1>
+
+      <p class="text-secondary">
+        {{ product.description || 'No description available.' }}
+      </p>
+
+      <h3 class="text-primary fw-bold">
+        {{ product.price | currency:'INR':'symbol':'1.2-2' }}
+      </h3>
+
+      <p>Available stock: {{ product.stockQuantity }}</p>
+      <p>Category ID: {{ product.categoryId }}</p>
+
+      @if (product.isActive) {
+      <span class="badge bg-success">Active</span>
+      } @else {
+      <span class="badge bg-secondary">Inactive</span>
+      }
+
+    </div>
+  </div>
+  }
+
+</section>

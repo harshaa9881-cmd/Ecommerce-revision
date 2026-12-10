@@ -12,6 +12,8 @@ import { Register } from './pages/auth/register';
 import { authGuard } from './guards/auth.guard';
 import { roleGuard } from './guards/role.guard';
 
+import { ProductDetails } from './pages/product-details/product-details';
+
 export const routes: Routes = [
   {
     path: '',
@@ -20,6 +22,10 @@ export const routes: Routes = [
   {
     path: 'products',
     component: Products
+  },
+  {
+    path: 'products/:id',
+    component: ProductDetails
   },
   {
     path: 'categories',

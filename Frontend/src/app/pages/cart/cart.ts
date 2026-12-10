@@ -1,8 +1,10 @@
 
 import { Component, OnInit, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+
 import { Cart } from '../../models/cart';
+import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 
 @Component({
@@ -14,9 +16,8 @@ import { CartService } from '../../services/cart.service';
 })
 export class CartPage implements OnInit {
   private cartService = inject(CartService);
-
-  // Temporary demo customer until authentication is implemented.
-  private customerId = 1;
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   cart: Cart | null = null;
   isLoading = false;
@@ -27,19 +28,29 @@ export class CartPage implements OnInit {
     this.loadCart();
   }
 
+  private get customerId(): number | null {
+    return this.authService.customerId;
+  }
+
   loadCart(): void {
+    const customerId = this.customerId;
+
+    if (!customerId) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.cartService.getCart(this.customerId).subscribe({
-      next: (response) => {
+    this.cartService.getCart(customerId).subscribe({
+      next: response => {
         this.cart = response;
         this.isLoading = false;
       },
-      error: (error) => {
-        console.error('Error loading cart:', error);
+      error: error => {
         this.errorMessage =
-          error.error?.message || 'Unable to load your cart.';
+          error.error?.message || 'Cart not found.';
         this.isLoading = false;
       }
     });
@@ -61,11 +72,15 @@ export class CartPage implements OnInit {
     item: Cart['items'][number],
     quantity: number
   ): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    const customerId = this.customerId;
+
+    if (!customerId) {
+      this.router.navigate(['/login']);
+      return;
+    }
 
     this.cartService.updateItem(
-      this.customerId,
+      customerId,
       item.cartItemId,
       quantity
     ).subscribe({
@@ -73,7 +88,7 @@ export class CartPage implements OnInit {
         this.successMessage = 'Cart quantity updated.';
         this.loadCart();
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to update cart quantity.';
       }
@@ -81,20 +96,24 @@ export class CartPage implements OnInit {
   }
 
   removeItem(item: Cart['items'][number]): void {
-    this.errorMessage = '';
-    this.successMessage = '';
+    const customerId = this.customerId;
+
+    if (!customerId) {
+      this.router.navigate(['/login']);
+      return;
+    }
 
     this.cartService.removeItem(
-      this.customerId,
+      customerId,
       item.cartItemId
     ).subscribe({
       next: () => {
         this.successMessage = 'Item removed from cart.';
         this.loadCart();
       },
-      error: (error) => {
+      error: error => {
         this.errorMessage =
-          error.error?.message || 'Unable to remove cart item.';
+          error.error?.message || 'Unable to remove item from cart.';
       }
     });
   }

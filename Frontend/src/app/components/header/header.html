@@ -43,11 +43,17 @@
         }
 
         @if (authService.isLoggedIn) {
+
         <a class="nav-link"
            routerLink="/cart"
-           routerLinkActive="active">
+           routerLinkActive="active"
+           *ngIf="authService.isLoggedIn">
           Cart
+          <span class="badge bg-primary">
+            {{ cartService.cartCount$ | async }}
+          </span>
         </a>
+
 
         <span class="navbar-text text-white ms-lg-3">
           Hello, {{ authService.currentUser()?.fullName }}

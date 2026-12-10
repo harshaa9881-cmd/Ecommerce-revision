@@ -34,7 +34,10 @@
       <p class="small text-secondary">
         Available Stock: {{ product.stockQuantity }}
       </p>
-
+      <a class="btn btn-outline-primary w-100 mb-2"
+         [routerLink]="['/products', product.productId]">
+        View Details
+      </a>
       <button class="btn btn-primary w-100"
               (click)="onAddToCart()"
               [disabled]="product.stockQuantity <= 0">

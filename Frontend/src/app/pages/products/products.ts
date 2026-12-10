@@ -28,7 +28,8 @@ import { Category } from '../../models/category';
 import { ProductCard } from '../../components/product-card/product-card';
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
-import { CartService } from '../../services/cart.service'; @Component({
+import { CartService } from '../../services/cart.service';
+@Component({
   selector: 'app-products',
   standalone: true,
   imports: [FormsModule, ProductCard, RouterLink],
@@ -41,7 +42,7 @@ export class Products implements OnInit {
   private categoryService = inject(CategoryService);
 
   private cartService = inject(CartService);
-  private customerId = 1;
+
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);
 
@@ -351,25 +352,33 @@ export class Products implements OnInit {
   }
 
   // Handle Add to Cart event
+
   onAddToCart(product: Product): void {
-    this.cartMessage = '';
+    const customerId = this.authService.customerId;
+
+    if (!customerId) {
+      this.cartErrorMessage = 'Please login to add products to your cart.';
+      this.cartMessage = '';
+      return;
+    }
+
     this.cartErrorMessage = '';
 
     this.cartService.addItem(
-      this.customerId,
+      customerId,
       product.productId,
       1
     ).subscribe({
-      next: (cart) => {
+      next: cart => {
         this.cartCount = cart.totalQuantity;
         this.cartMessage = `${product.productName} added to cart.`;
+        this.cartErrorMessage = '';
       },
-      error: (error) => {
-        console.error('Error adding product to cart:', error);
-
-        this.cartErrorMessage =
-          error.error?.message || 'Unable to add product to cart.';
+      error: () => {
+        this.cartErrorMessage = 'Unable to add product to cart.';
+        this.cartMessage = '';
       }
     });
   }
+
 }

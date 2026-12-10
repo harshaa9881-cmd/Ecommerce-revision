@@ -2,10 +2,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { of, throwError } from 'rxjs';
-import { provideRouter } from '@angular/router';
 import { CartPage } from './cart';
 import { Cart } from '../../models/cart';
 import { CartService } from '../../services/cart.service';
+import { AuthService } from '../../services/auth.service';
+import { provideRouter, Router } from '@angular/router';
 
 describe('CartPage', () => {
   let component: CartPage;
@@ -56,6 +57,12 @@ describe('CartPage', () => {
         {
           provide: CartService,
           useValue: cartServiceMock
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            customerId: 1
+          }
         }
       ]
     }).compileComponents();
@@ -183,4 +190,29 @@ describe('CartPage', () => {
 
     expect(component.errorMessage).toBe('Insufficient stock.');
   });
+
+  it('should display an error when removing an item fails', () => {
+    cartServiceMock.removeItem.mockReturnValue(
+      throwError(() => ({
+        error: { message: 'Unable to remove item.' }
+      }))
+    );
+
+    component.removeItem(mockCart.items[0]);
+
+    expect(component.errorMessage).toBe('Unable to remove item.');
+  });
+
+  it('should navigate to login when customer ID is unavailable', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    vi.spyOn(TestBed.inject(AuthService), 'customerId', 'get')
+      .mockReturnValue(null);
+
+    component.loadCart();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+  });
+
 });
