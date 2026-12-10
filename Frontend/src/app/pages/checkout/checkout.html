@@ -1,0 +1,169 @@
+
+<section class="container py-5">
+  <h1 class="fw-bold mb-2">Checkout</h1>
+  <p class="text-secondary mb-4">
+    Enter your delivery address and confirm your order.
+  </p>
+
+  @if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  @if (isLoading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-3">Loading checkout...</p>
+  </div>
+  } @else if (cart && cart.items.length > 0) {
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h4 class="fw-bold mb-4">Delivery Address</h4>
+
+          <form [formGroup]="form" (ngSubmit)="submitCheckout()">
+            <div formArrayName="addressLines">
+              <label class="form-label fw-semibold">
+                Address line(s)
+              </label>
+
+              @for (line of addressLines.controls; track $index) {
+              <div class="input-group mb-2">
+                <input class="form-control"
+                       [formControlName]="$index"
+                       placeholder="House number, street, area">
+
+                @if (addressLines.length > 1) {
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        (click)="removeAddressLine($index)">
+                  Remove
+                </button>
+                }
+              </div>
+
+              @if (line.touched && line.invalid) {
+              <small class="text-danger">
+                Address line is required (maximum 250 characters).
+              </small>
+              }
+              }
+            </div>
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary mb-3"
+                    (click)="addAddressLine()">
+              + Add address line
+            </button>
+
+            <div class="mb-3">
+              <label class="form-label">City</label>
+              <input class="form-control" formControlName="city">
+              @if (form.controls.city.touched &&
+              form.controls.city.invalid) {
+              <small class="text-danger">City is required.</small>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">State</label>
+              <input class="form-control" formControlName="state">
+              @if (form.controls.state.touched &&
+              form.controls.state.invalid) {
+              <small class="text-danger">State is required.</small>
+              }
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Postal Code</label>
+                <input class="form-control" formControlName="postalCode">
+                @if (form.controls.postalCode.touched &&
+                form.controls.postalCode.invalid) {
+                <small class="text-danger">
+                  Enter a valid postal code.
+                </small>
+                }
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Country</label>
+                <input class="form-control" formControlName="country">
+                @if (form.controls.country.touched &&
+                form.controls.country.invalid) {
+                <small class="text-danger">Country is required.</small>
+                }
+              </div>
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3">Payment Method</h5>
+
+            <select class="form-select mb-4"
+                    formControlName="paymentMethod">
+              @for (method of paymentMethods; track method.value) {
+              <option [ngValue]="method.value">
+                {{ method.label }}
+              </option>
+              }
+            </select>
+
+            <button type="submit"
+                    class="btn btn-primary w-100"
+                    [disabled]="isSubmitting || !cart.items.length">
+              @if (isSubmitting) {
+              Placing Order...
+              } @else {
+              Place Order
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h4 class="fw-bold mb-3">Order Summary</h4>
+
+          @for (item of cart.items; track item.cartItemId) {
+          <div class="d-flex justify-content-between mb-3">
+            <div>
+              <div class="fw-semibold">{{ item.productName }}</div>
+              <small class="text-secondary">
+                {{ item.quantity }} ×
+                {{ item.unitPrice | currency:'INR' }}
+              </small>
+            </div>
+            <span class="fw-semibold">
+              {{ item.subtotal | currency:'INR' }}
+            </span>
+          </div>
+          }
+
+          <hr>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Total items</span>
+            <span>{{ totalQuantity }}</span>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <span class="fw-bold">Total amount</span>
+            <span class="fw-bold text-primary fs-5">
+              {{ totalAmount | currency:'INR' }}
+            </span>
+          </div>
+
+          <a routerLink="/cart"
+             class="btn btn-outline-secondary w-100 mt-4">
+            Back to Cart
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</section>

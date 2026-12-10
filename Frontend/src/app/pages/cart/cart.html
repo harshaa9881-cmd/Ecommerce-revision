@@ -102,9 +102,16 @@
             </span>
           </div>
 
-          <p class="text-secondary small mt-3 mb-0">
-            Checkout will be added in a later step.
-          </p>
+          <a routerLink="/checkout"
+             class="btn btn-primary w-100 mt-3"
+             [class.disabled]="!cart.items.length">
+            Proceed to Checkout
+          </a>
+
+          <a routerLink="/orders"
+             class="btn btn-outline-secondary w-100 mt-2">
+            My Orders
+          </a>
         </div>
       </div>
     </div>
