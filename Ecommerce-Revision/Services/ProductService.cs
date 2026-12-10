@@ -1,4 +1,4 @@
-
+using System;
 using Ecommerce_Revision.DTOs;
 using Ecommerce_Revision.Models;
 using Ecommerce_Revision.Repositories.Interfaces;
@@ -61,6 +61,75 @@ public class ProductService : IProductService
         await _productRepository.AddAsync(product);
 
         return product;
+    }
+
+    public async Task<PagedResult<Product>> SearchProductsAsync(
+        ProductQueryParameters parameters)
+    {
+        if (parameters.PageNumber < 1)
+            throw new ArgumentException(
+                "Page number must be greater than zero.");
+
+        if (parameters.PageSize < 1 || parameters.PageSize > 100)
+            throw new ArgumentException(
+                "Page size must be between 1 and 100.");
+
+        if (parameters.CategoryId.HasValue &&
+            parameters.CategoryId.Value <= 0)
+            throw new ArgumentException(
+                "Category ID must be greater than zero.");
+
+        if (parameters.MinPrice.HasValue &&
+            parameters.MinPrice.Value < 0)
+            throw new ArgumentException(
+                "Minimum price cannot be negative.");
+
+        if (parameters.MaxPrice.HasValue &&
+            parameters.MaxPrice.Value < 0)
+            throw new ArgumentException(
+                "Maximum price cannot be negative.");
+
+        if (parameters.MinPrice.HasValue &&
+            parameters.MaxPrice.HasValue &&
+            parameters.MinPrice.Value > parameters.MaxPrice.Value)
+            throw new ArgumentException(
+                "Minimum price cannot exceed maximum price.");
+
+        string[] allowedSortColumns =
+        [
+            "ProductName",
+        "Price",
+        "StockQuantity"
+        ];
+
+        if (!allowedSortColumns.Contains(
+            parameters.SortBy,
+            StringComparer.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "Invalid sort column. Use ProductName, Price or StockQuantity.");
+        }
+
+        if (!parameters.SortOrder.Equals(
+            "asc",
+            StringComparison.OrdinalIgnoreCase) &&
+            !parameters.SortOrder.Equals(
+            "desc",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "Sort order must be asc or desc.");
+        }
+
+        var result = await _productRepository.SearchAsync(parameters);
+
+        return new PagedResult<Product>
+        {
+            Items = result.Items,
+            TotalCount = result.TotalCount,
+            PageNumber = parameters.PageNumber,
+            PageSize = parameters.PageSize
+        };
     }
 
     public async Task<bool> UpdateProductAsync(int id, ProductUpdateDto dto)

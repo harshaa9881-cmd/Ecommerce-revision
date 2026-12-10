@@ -133,3 +133,82 @@ The E-Commerce database contains the following tables:
 The E-Commerce database is designed to satisfy 1NF, 2NF and 3NF.
 
 Related information is stored in separate tables, and relationships are maintained using primary keys and foreign keys.
+
+## 8. Additional Database Design Decisions
+
+### Primary Keys
+
+Each entity has its own primary key.
+
+Examples:
+- CustomerId
+- CategoryId
+- ProductId
+- OrderId
+
+These keys uniquely identify records.
+
+### Foreign Keys
+
+Foreign keys maintain relationships between entities.
+
+Examples:
+- Product.CategoryId references Category.CategoryId.
+- Address.CustomerId references Customer.CustomerId.
+- Order.CustomerId references Customer.CustomerId.
+- CartItem.ProductId references Product.ProductId.
+- OrderItem.OrderId references Order.OrderId.
+
+### Unique Constraints
+
+Unique constraints prevent duplicate values where required.
+
+Examples:
+- Customer.Email
+- Category.CategoryName
+- Cart.CustomerId
+- Payment.OrderId
+- Shipment.OrderId
+
+### Check Constraints
+
+Check constraints protect the database from invalid values.
+
+Examples:
+- Product.Price > 0
+- Product.StockQuantity >= 0
+- CartItem.Quantity > 0
+- OrderItem.Quantity > 0
+
+### Indexing
+
+Indexes improve query performance for frequently searched,
+filtered and sorted columns.
+
+Product catalogue indexes include:
+- ProductName
+- Price
+- IsActive, CategoryId and Price as a composite index
+
+Indexes improve read performance but also introduce storage
+and write-maintenance overhead.
+
+### EF Core Code First
+
+The database schema is managed through EF Core Code First.
+
+The development process is:
+
+1. Create entity classes.
+2. Configure relationships and constraints in ApplicationDbContext.
+3. Generate migrations.
+4. Apply migrations to SQL Server.
+5. Verify the resulting database schema.
+
+## 9. Conclusion
+
+The database design combines normalization, primary keys,
+foreign keys, unique constraints, check constraints and indexes.
+
+EF Core migrations maintain the database schema consistently
+with the application's entity model.

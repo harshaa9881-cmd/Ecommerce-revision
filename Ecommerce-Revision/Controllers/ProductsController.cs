@@ -1,4 +1,4 @@
-
+using System;
 using Ecommerce_Revision.DTOs;
 using Ecommerce_Revision.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -106,4 +106,22 @@ public class ProductsController : ControllerBase
             return Conflict(new { message = ex.Message });
         }
     }
+
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchProducts(
+        [FromQuery] ProductQueryParameters parameters)
+    {
+        try
+        {
+            var result =
+                await _productService.SearchProductsAsync(parameters);
+
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
 }

@@ -10,6 +10,9 @@ public interface IProductService
 
     Task<Product?> GetProductByIdAsync(int id);
 
+    Task<PagedResult<Product>> SearchProductsAsync(
+        ProductQueryParameters parameters);
+
     Task<Product> CreateProductAsync(ProductCreateDto dto);
 
     Task<bool> UpdateProductAsync(int id, ProductUpdateDto dto);

@@ -349,6 +349,12 @@ namespace Ecommerce_Revision.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("Price");
+
+                    b.HasIndex("ProductName");
+
+                    b.HasIndex("IsActive", "CategoryId", "Price");
+
                     b.ToTable("Products", t =>
                         {
                             t.HasCheckConstraint("CK_Products_Price", "[Price] > 0");

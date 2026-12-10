@@ -147,7 +147,17 @@ public class ApplicationDbContext : DbContext
                     "CK_Products_StockQuantity",
                     "[StockQuantity] >= 0");
             });
+            // Indexes for catalogue search, sorting and filtering
+            entity.HasIndex(p => p.ProductName);
 
+            entity.HasIndex(p => p.Price);
+
+            entity.HasIndex(p => new
+            {
+                p.IsActive,
+                p.CategoryId,
+                p.Price
+            });
             entity.HasOne(p => p.Category)
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.CategoryId)
