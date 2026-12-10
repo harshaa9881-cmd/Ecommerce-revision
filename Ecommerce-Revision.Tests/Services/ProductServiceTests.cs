@@ -132,4 +132,202 @@ public class ProductServiceTests
         _repositoryMock.Verify(
             r => r.DeleteAsync(It.IsAny<Product>()), Times.Never);
     }
+
+
+    [Fact]
+    public async Task SearchProductsAsync_ValidParameters_ReturnsPagedResult()
+    {
+        var parameters = new ProductQueryParameters
+        {
+            SearchTerm = "mouse",
+            CategoryId = 1,
+            MinPrice = 100,
+            MaxPrice = 1000,
+            IsActive = true,
+            SortBy = "Price",
+            SortOrder = "desc",
+            PageNumber = 2,
+            PageSize = 5
+        };
+
+        IReadOnlyList<Product> products =
+        [
+            new Product
+        {
+            ProductId = 1,
+            ProductName = "Wireless Mouse",
+            Price = 799,
+            StockQuantity = 10
+        },
+        new Product
+        {
+            ProductId = 2,
+            ProductName = "Gaming Mouse",
+            Price = 599,
+            StockQuantity = 5
+        }
+        ];
+
+        _repositoryMock
+            .Setup(r => r.SearchAsync(parameters))
+            .ReturnsAsync((products, 12));
+
+        var result = await _service.SearchProductsAsync(parameters);
+
+        var resultItems = result.Items.ToList();
+
+        Assert.Equal(2, resultItems.Count);
+        Assert.Equal(12, result.TotalCount);
+        Assert.Equal(2, result.PageNumber);
+        Assert.Equal(5, result.PageSize);
+        Assert.Equal("Wireless Mouse", resultItems[0].ProductName);
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(parameters),
+            Times.Once);
+    }
+   
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task SearchProductsAsync_InvalidPageNumber_ThrowsArgumentException(
+        int pageNumber)
+    {
+        var parameters = new ProductQueryParameters
+        {
+            PageNumber = pageNumber
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(101)]
+    public async Task SearchProductsAsync_InvalidPageSize_ThrowsArgumentException(
+        int pageSize)
+    {
+        var parameters = new ProductQueryParameters
+        {
+            PageSize = pageSize
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task SearchProductsAsync_InvalidCategoryId_ThrowsArgumentException()
+    {
+        var parameters = new ProductQueryParameters
+        {
+            CategoryId = 0
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task SearchProductsAsync_NegativeMinimumPrice_ThrowsArgumentException()
+    {
+        var parameters = new ProductQueryParameters
+        {
+            MinPrice = -1
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task SearchProductsAsync_NegativeMaximumPrice_ThrowsArgumentException()
+    {
+        var parameters = new ProductQueryParameters
+        {
+            MaxPrice = -1
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task SearchProductsAsync_MinimumPriceGreaterThanMaximum_ThrowsArgumentException()
+    {
+        var parameters = new ProductQueryParameters
+        {
+            MinPrice = 1000,
+            MaxPrice = 500
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData("InvalidColumn")]
+    [InlineData("")]
+    public async Task SearchProductsAsync_InvalidSortColumn_ThrowsArgumentException(
+        string sortBy)
+    {
+        var parameters = new ProductQueryParameters
+        {
+            SortBy = sortBy
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
+    [Theory]
+    [InlineData("sideways")]
+    [InlineData("")]
+    public async Task SearchProductsAsync_InvalidSortOrder_ThrowsArgumentException(
+        string sortOrder)
+    {
+        var parameters = new ProductQueryParameters
+        {
+            SortOrder = sortOrder
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.SearchProductsAsync(parameters));
+
+        _repositoryMock.Verify(
+            r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
+            Times.Never);
+    }
+
 }
