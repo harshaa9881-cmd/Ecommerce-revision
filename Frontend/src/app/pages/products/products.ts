@@ -1,19 +1,34 @@
+import {
+  Component,
+  OnInit,
+  DestroyRef,
+  inject
+} from '@angular/core';
 
-import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
 import { RouterLink } from '@angular/router';
+
+import {
+  Subject,
+  debounceTime
+} from 'rxjs';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { AuthService } from '../../services/auth.service';
 
-import { Product, ProductCreate, ProductUpdate } from '../../models/product';
+import {
+  Product,
+  ProductCreate,
+  ProductUpdate
+} from '../../models/product';
+
 import { Category } from '../../models/category';
 
 import { ProductCard } from '../../components/product-card/product-card';
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
-import { CartService } from '../../services/cart.service';
-
-@Component({
+import { CartService } from '../../services/cart.service'; @Component({
   selector: 'app-products',
   standalone: true,
   imports: [FormsModule, ProductCard, RouterLink],
@@ -28,7 +43,24 @@ export class Products implements OnInit {
   private cartService = inject(CartService);
   private customerId = 1;
   private authService = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
+  private searchSubject = new Subject<void>();
+
+  // Catalogue filters
+  filterCategoryId: number | null = null;
+  minPrice: number | null = null;
+  maxPrice: number | null = null;
+
+  // Sorting
+  sortBy = 'ProductName';
+  sortOrder = 'asc';
+
+  // Pagination
+  pageNumber = 1;
+  pageSize = 8;
+  totalCount = 0;
+  totalPages = 0;
   get isAdmin(): boolean {
     return this.authService.isAdmin;
   }
@@ -61,21 +93,66 @@ export class Products implements OnInit {
   pageMessage: any;
 
   ngOnInit(): void {
+
+    this.searchSubject
+      .pipe(
+        debounceTime(300),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.pageNumber = 1;
+        this.loadProducts();
+      });
+
     this.loadProducts();
     this.loadCategories();
   }
 
   // Retrieve products from the backend
   loadProducts(): void {
+
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.productService.getAllProducts().subscribe({
+    this.productService.searchProducts({
+
+      searchTerm: this.searchText.trim() || undefined,
+
+      categoryId: this.filterCategoryId ?? undefined,
+
+      minPrice: this.minPrice ?? undefined,
+
+      maxPrice: this.maxPrice ?? undefined,
+
+      isActive: true,
+
+      sortBy: this.sortBy,
+
+      sortOrder: this.sortOrder,
+
+      pageNumber: this.pageNumber,
+
+      pageSize: this.pageSize
+
+    }).subscribe({
+
       next: (response) => {
-        this.products = response;
+
+        this.products = response.items;
+
+        this.totalCount = response.totalCount;
+
+        this.pageNumber = response.pageNumber;
+
+        this.pageSize = response.pageSize;
+
+        this.totalPages = response.totalPages;
+
         this.isLoading = false;
       },
+
       error: (error) => {
+
         console.error('Error loading products:', error);
 
         this.errorMessage =
@@ -84,6 +161,7 @@ export class Products implements OnInit {
 
         this.isLoading = false;
       }
+
     });
   }
 
@@ -102,18 +180,42 @@ export class Products implements OnInit {
     });
   }
 
-  // Filter active products using the search text
-  get filteredProducts(): Product[] {
-    const search = this.searchText.trim().toLowerCase();
+  // Search input changes are debounced.
+  onSearchChange(): void {
+    this.searchSubject.next();
+  }
 
-    return this.products.filter(product =>
-      product.isActive &&
-      (
-        product.productName.toLowerCase().includes(search) ||
-        (product.description ?? '').toLowerCase().includes(search) ||
-        (product.category?.categoryName ?? '').toLowerCase().includes(search)
-      )
-    );
+  // Category, price and sorting changes.
+  onFilterChange(): void {
+    this.pageNumber = 1;
+    this.loadProducts();
+  }
+
+  // Move to another page.
+  changePage(page: number): void {
+
+    if (page < 1 || page > this.totalPages) {
+      return;
+    }
+
+    this.pageNumber = page;
+    this.loadProducts();
+  }
+
+  // Clear all catalogue filters.
+  clearFilters(): void {
+
+    this.searchText = '';
+    this.filterCategoryId = null;
+    this.minPrice = null;
+    this.maxPrice = null;
+
+    this.sortBy = 'ProductName';
+    this.sortOrder = 'asc';
+
+    this.pageNumber = 1;
+
+    this.loadProducts();
   }
 
   // Create a new product or update an existing product

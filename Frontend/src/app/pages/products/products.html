@@ -201,13 +201,117 @@
     </div>
   </div>
 
-  <!-- Search -->
-  <div class="row mb-4">
-    <div class="col-md-6 col-lg-5">
-      <input type="text"
-             class="form-control form-control-lg"
-             [(ngModel)]="searchText"
-             placeholder="Search products or categories...">
+  <!-- Catalogue Search and Filters -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+
+      <div class="row g-3">
+
+        <!-- Search -->
+        <div class="col-12 col-md-6">
+          <label for="searchText" class="form-label">
+            Search Products
+          </label>
+
+          <input id="searchText"
+                 type="text"
+                 class="form-control"
+                 [(ngModel)]="searchText"
+                 (ngModelChange)="onSearchChange()"
+                 placeholder="Search products...">
+        </div>
+
+        <!-- Category -->
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="filterCategory" class="form-label">
+            Category
+          </label>
+
+          <select id="filterCategory"
+                  class="form-select"
+                  [(ngModel)]="filterCategoryId"
+                  (ngModelChange)="onFilterChange()">
+            <option [ngValue]="null">All Categories</option>
+
+            @for (category of categories; track category.categoryId) {
+            <option [ngValue]="category.categoryId">
+              {{ category.categoryName }}
+            </option>
+            }
+          </select>
+        </div>
+
+        <!-- Sort -->
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="sortBy" class="form-label">
+            Sort By
+          </label>
+
+          <select id="sortBy"
+                  class="form-select"
+                  [(ngModel)]="sortBy"
+                  (ngModelChange)="onFilterChange()">
+            <option value="ProductName">Product Name</option>
+            <option value="Price">Price</option>
+            <option value="StockQuantity">Stock Quantity</option>
+          </select>
+        </div>
+
+        <!-- Minimum Price -->
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="minPrice" class="form-label">
+            Minimum Price
+          </label>
+
+          <input id="minPrice"
+                 type="number"
+                 class="form-control"
+                 [(ngModel)]="minPrice"
+                 min="0"
+                 (ngModelChange)="onFilterChange()"
+                 placeholder="Minimum price">
+        </div>
+
+        <!-- Maximum Price -->
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="maxPrice" class="form-label">
+            Maximum Price
+          </label>
+
+          <input id="maxPrice"
+                 type="number"
+                 class="form-control"
+                 [(ngModel)]="maxPrice"
+                 min="0"
+                 (ngModelChange)="onFilterChange()"
+                 placeholder="Maximum price">
+        </div>
+
+        <!-- Sort Order -->
+        <div class="col-12 col-md-6 col-lg-3">
+          <label for="sortOrder" class="form-label">
+            Sort Order
+          </label>
+
+          <select id="sortOrder"
+                  class="form-select"
+                  [(ngModel)]="sortOrder"
+                  (ngModelChange)="onFilterChange()">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
+
+        <!-- Clear -->
+        <div class="col-12 col-md-6 col-lg-3 d-flex align-items-end">
+          <button type="button"
+                  class="btn btn-outline-secondary w-100"
+                  (click)="clearFilters()">
+            Clear Filters
+          </button>
+        </div>
+
+      </div>
     </div>
   </div>
 
@@ -224,11 +328,11 @@
   <!-- Product List -->
   @else {
 
-  @if (filteredProducts.length > 0) {
+  @if (products.length > 0) {
 
   <div class="row g-4">
 
-    @for (product of filteredProducts; track product.productId) {
+    @for (product of products; track product.productId) {
 
     <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
 
@@ -270,5 +374,40 @@
   }
 
   }
+  <!-- Pagination -->
+  @if (!isLoading && totalPages > 0) {
 
+  <div class="d-flex flex-wrap justify-content-between
+              align-items-center mt-4 gap-3">
+
+    <p class="text-secondary mb-0">
+      Showing page {{ pageNumber }} of {{ totalPages }}
+      ({{ totalCount }} products)
+    </p>
+
+    <div class="btn-group">
+
+      <button type="button"
+              class="btn btn-outline-primary"
+              [disabled]="pageNumber <= 1"
+              (click)="changePage(pageNumber - 1)">
+        Previous
+      </button>
+
+      <button type="button"
+              class="btn btn-outline-primary"
+              disabled>
+        {{ pageNumber }}
+      </button>
+
+      <button type="button"
+              class="btn btn-outline-primary"
+              [disabled]="pageNumber >= totalPages"
+              (click)="changePage(pageNumber + 1)">
+        Next
+      </button>
+
+    </div>
+  </div>
+  }
 </section>

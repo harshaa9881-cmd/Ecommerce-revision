@@ -1,13 +1,19 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 
 import { Products } from './products';
+
 import { Product } from '../../models/product';
+import { Cart } from '../../models/cart';
+
 import { ProductService } from '../../services/product.service';
 import { CategoryService } from '../../services/category.service';
 import { CartService } from '../../services/cart.service';
-import { Cart } from '../../models/cart';
+import { AuthService } from '../../services/auth.service';
+
+import { ProductQueryParameters, PagedResult } from '../../models/product-query';
 
 describe('Products', () => {
   let component: Products;
@@ -42,6 +48,17 @@ describe('Products', () => {
       isActive: true
     }
   ];
+
+  const mockPagedProducts: PagedResult<Product> = {
+    items: mockProducts,
+    totalCount: 3,
+    pageNumber: 1,
+    pageSize: 8,
+    totalPages: 1,
+    hasPreviousPage: false,
+    hasNextPage: false
+  };
+
   const mockCart: Cart = {
     cartId: 1,
     customerId: 1,
@@ -50,19 +67,33 @@ describe('Products', () => {
     totalAmount: 55000
   };
 
-  const cartServiceMock = {
-    addItem: vi.fn()
-  };
   const productServiceMock = {
+    searchProducts: vi.fn(),
     getAllProducts: vi.fn()
   };
+
   const categoryServiceMock = {
     getAllCategories: vi.fn()
   };
 
+  const cartServiceMock = {
+    addItem: vi.fn()
+  };
+
+  const authServiceMock = {
+    isAdmin: false,
+    customerId: 1
+  };
+
   beforeEach(async () => {
-    productServiceMock.getAllProducts.mockReturnValue(of(mockProducts));
+    vi.clearAllMocks();
+
+    productServiceMock.searchProducts.mockReturnValue(
+      of(mockPagedProducts)
+    );
+
     categoryServiceMock.getAllCategories.mockReturnValue(of([]));
+
     cartServiceMock.addItem.mockReturnValue(of(mockCart));
 
     await TestBed.configureTestingModule({
@@ -79,6 +110,10 @@ describe('Products', () => {
         {
           provide: CartService,
           useValue: cartServiceMock
+        },
+        {
+          provide: AuthService,
+          useValue: authServiceMock
         }
       ]
     }).compileComponents();
@@ -93,11 +128,11 @@ describe('Products', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call ProductService to load products', () => {
-    expect(productServiceMock.getAllProducts).toHaveBeenCalled();
+  it('should call ProductService search API to load products', () => {
+    expect(productServiceMock.searchProducts).toHaveBeenCalled();
   });
 
-  it('should load three products from the API response', () => {
+  it('should load products from the paginated API response', () => {
     expect(component.products.length).toBe(3);
     expect(component.products[0].productName).toBe('Laptop');
   });
@@ -108,17 +143,135 @@ describe('Products', () => {
     expect(element.textContent).toContain('Our Products');
   });
 
-  it('should filter products by search text', () => {
-    component.searchText = 'Laptop';
-
-    expect(component.filteredProducts.length).toBe(1);
-    expect(component.filteredProducts[0].productName).toBe('Laptop');
+  it('should send the default search parameters to the API', () => {
+    expect(productServiceMock.searchProducts).toHaveBeenCalledWith({
+      searchTerm: undefined,
+      categoryId: undefined,
+      minPrice: undefined,
+      maxPrice: undefined,
+      isActive: true,
+      sortBy: 'ProductName',
+      sortOrder: 'asc',
+      pageNumber: 1,
+      pageSize: 8
+    });
   });
 
-  it('should return no products for unmatched search text', () => {
-    component.searchText = 'Tablet';
+  it('should update pagination details from the API response', () => {
+    expect(component.totalCount).toBe(3);
+    expect(component.totalPages).toBe(1);
+    expect(component.pageNumber).toBe(1);
+    expect(component.pageSize).toBe(8);
+  });
 
-    expect(component.filteredProducts.length).toBe(0);
+  it('should send search text to the API', () => {
+    component.searchText = 'Laptop';
+
+    component.loadProducts();
+
+    expect(productServiceMock.searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        searchTerm: 'Laptop',
+        pageNumber: 1
+      })
+    );
+  });
+
+  it('should send category filter to the API', () => {
+    component.filterCategoryId = 2;
+
+    component.onFilterChange();
+
+    expect(productServiceMock.searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        categoryId: 2
+      })
+    );
+  });
+
+  it('should send price filters to the API', () => {
+    component.minPrice = 1000;
+    component.maxPrice = 30000;
+
+    component.onFilterChange();
+
+    expect(productServiceMock.searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        minPrice: 1000,
+        maxPrice: 30000
+      })
+    );
+  });
+
+  it('should send sorting options to the API', () => {
+    component.sortBy = 'Price';
+    component.sortOrder = 'desc';
+
+    component.onFilterChange();
+
+    expect(productServiceMock.searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sortBy: 'Price',
+        sortOrder: 'desc'
+      })
+    );
+  });
+
+  it('should reset to the first page when filters change', () => {
+    component.pageNumber = 3;
+
+    component.onFilterChange();
+
+    expect(component.pageNumber).toBe(1);
+  });
+
+  it('should load the selected page', () => {
+    component.totalPages = 3;
+
+    productServiceMock.searchProducts.mockReturnValueOnce(
+      of({
+        ...mockPagedProducts,
+        pageNumber: 2
+      })
+    );
+
+    component.changePage(2);
+
+    expect(component.pageNumber).toBe(2);
+
+    expect(productServiceMock.searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        pageNumber: 2
+      })
+    );
+  });
+
+  it('should not load an invalid page', () => {
+    component.totalPages = 3;
+
+    component.changePage(4);
+
+    expect(component.pageNumber).toBe(1);
+  });
+
+  it('should clear all filters and restore default search settings', () => {
+    component.searchText = 'Laptop';
+    component.filterCategoryId = 2;
+    component.minPrice = 1000;
+    component.maxPrice = 30000;
+    component.sortBy = 'Price';
+    component.sortOrder = 'desc';
+    component.pageNumber = 2;
+
+    component.clearFilters();
+
+    expect(component.searchText).toBe('');
+    expect(component.filterCategoryId).toBeNull();
+    expect(component.minPrice).toBeNull();
+    expect(component.maxPrice).toBeNull();
+    expect(component.sortBy).toBe('ProductName');
+    expect(component.sortOrder).toBe('asc');
+    expect(component.pageNumber).toBe(1);
   });
 
   it('should add a product to cart and update cart count', () => {
@@ -129,13 +282,11 @@ describe('Products', () => {
     expect(component.cartMessage).toBe('Laptop added to cart.');
   });
 
-  it('should load products successfully', () => {
-    expect(component.products.length).toBe(3);
-    expect(component.isLoading).toBe(false);
-    expect(component.errorMessage).toBe('');
-  });
-
   it('should stop loading after products are received', () => {
     expect(component.isLoading).toBe(false);
+  });
+
+  it('should keep the error message empty after successful loading', () => {
+    expect(component.errorMessage).toBe('');
   });
 });
