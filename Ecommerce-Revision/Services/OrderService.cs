@@ -15,7 +15,7 @@ public class OrderService : IOrderService
     {
         _repository = repository;
     }
-    
+
     public async Task<OrderResponseDto> CheckoutAsync(
         int customerId,
         CheckoutRequestDto dto)
@@ -25,6 +25,7 @@ public class OrderService : IOrderService
 
         if (!Enum.IsDefined(dto.PaymentMethod))
             throw new ArgumentException("Invalid payment method.");
+
         // Validate delivery address.
         if (string.IsNullOrWhiteSpace(dto.AddressLine) ||
             string.IsNullOrWhiteSpace(dto.City) ||
@@ -35,6 +36,7 @@ public class OrderService : IOrderService
             throw new ArgumentException(
                 "All delivery address fields are required.");
         }
+
         await using var transaction =
             await _repository.BeginTransactionAsync();
 
@@ -88,20 +90,23 @@ public class OrderService : IOrderService
                 throw new InvalidOperationException(
                     "Order amount must be greater than zero.");
 
+            // Determine payment result.
             bool isCashOnDelivery =
                 dto.PaymentMethod == PaymentMethod.CashOnDelivery;
 
-            // Simulated payment: online methods succeed.
-            // Cash on Delivery remains pending.
+            bool paymentFailed =
+                !isCashOnDelivery && dto.SimulatePaymentFailure;
+
+            // Create order based on payment result.
             var order = new Order
             {
                 CustomerId = customerId,
                 ShippingAddress = address,
                 OrderDate = DateTime.UtcNow,
                 TotalAmount = totalAmount,
-                OrderStatus = isCashOnDelivery
-                    ? OrderStatus.Pending
-                    : OrderStatus.Confirmed
+                OrderStatus = !isCashOnDelivery && !paymentFailed
+                    ? OrderStatus.Confirmed
+                    : OrderStatus.Pending
             };
 
             foreach (var item in cart.CartItems)
@@ -113,17 +118,21 @@ public class OrderService : IOrderService
                 {
                     ProductId = item.ProductId,
                     Quantity = item.Quantity,
-                    UnitPrice = item.Product.Price
+                    UnitPrice = item.Product.Price,
+                    Product = item.Product
                 });
             }
 
+            // Create payment record.
             order.Payment = new Payment
             {
                 Amount = totalAmount,
                 PaymentMethod = dto.PaymentMethod,
                 PaymentStatus = isCashOnDelivery
                     ? PaymentStatus.Pending
-                    : PaymentStatus.Successful
+                    : paymentFailed
+                        ? PaymentStatus.Failed
+                        : PaymentStatus.Successful
             };
 
             order.Shipment = new Shipment

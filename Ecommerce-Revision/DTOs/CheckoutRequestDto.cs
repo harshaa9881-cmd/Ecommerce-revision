@@ -6,6 +6,7 @@ namespace Ecommerce_Revision.DTOs;
 
 public class CheckoutRequestDto
 {
+    public bool SimulatePaymentFailure { get; set; }
     [Required, MaxLength(250)]
     public string AddressLine { get; set; } = string.Empty;
 
