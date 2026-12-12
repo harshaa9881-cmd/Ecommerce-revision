@@ -64,7 +64,8 @@ public class OrderService : IOrderService
                         $"{item.Product.ProductName} is unavailable.");
                 }
 
-                if (item.Product.StockQuantity < item.Quantity)
+                if (item.Product.Inventory == null ||
+                    item.Product.Inventory.QuantityAvailable < item.Quantity)
                 {
                     throw new InvalidOperationException(
                         $"Insufficient stock for {item.Product.ProductName}.");
@@ -112,7 +113,8 @@ public class OrderService : IOrderService
             foreach (var item in cart.CartItems)
             {
                 // Deduct stock inside the transaction.
-                item.Product.StockQuantity -= item.Quantity;
+                item.Product.Inventory.QuantityAvailable -= item.Quantity;
+                item.Product.Inventory.LastUpdated = DateTime.UtcNow;
 
                 order.OrderItems.Add(new OrderItem
                 {
@@ -215,7 +217,8 @@ public class OrderService : IOrderService
             // Restore the stock reserved during checkout.
             foreach (var item in order.OrderItems)
             {
-                item.Product.StockQuantity += item.Quantity;
+                item.Product.Inventory.QuantityAvailable += item.Quantity;
+                item.Product.Inventory.LastUpdated = DateTime.UtcNow;
             }
 
             order.OrderStatus = OrderStatus.Cancelled;

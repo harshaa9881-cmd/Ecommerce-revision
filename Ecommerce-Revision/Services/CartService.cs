@@ -51,7 +51,8 @@ public class CartService : ICartService
         int requestedQuantity =
             (existingItem?.Quantity ?? 0) + dto.Quantity;
 
-        if (requestedQuantity > product.StockQuantity)
+        if (product.Inventory == null ||
+    requestedQuantity > product.Inventory.QuantityAvailable)
         {
             throw new InvalidOperationException(
                 "Requested quantity exceeds available stock.");
@@ -121,7 +122,8 @@ public class CartService : ICartService
         if (!product.IsActive || !product.Category.IsActive)
             throw new InvalidOperationException("Product is not available.");
 
-        if (dto.Quantity > product.StockQuantity)
+        if (product.Inventory == null ||
+            dto.Quantity > product.Inventory.QuantityAvailable)
         {
             throw new InvalidOperationException(
                 "Requested quantity exceeds available stock.");

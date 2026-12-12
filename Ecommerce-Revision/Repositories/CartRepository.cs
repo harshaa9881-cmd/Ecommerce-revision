@@ -26,6 +26,7 @@ public class CartRepository : ICartRepository
         return await _context.Carts
             .Include(c => c.CartItems)
                 .ThenInclude(ci => ci.Product)
+                    .ThenInclude(p => p.Inventory)
             .FirstOrDefaultAsync(c => c.CustomerId == customerId);
     }
 
@@ -33,6 +34,7 @@ public class CartRepository : ICartRepository
     {
         return await _context.Products
             .Include(p => p.Category)
+            .Include(p => p.Inventory)
             .FirstOrDefaultAsync(p => p.ProductId == productId);
     }
 
@@ -41,6 +43,8 @@ public class CartRepository : ICartRepository
         int cartItemId)
     {
         return await _context.CartItems
+            .Include(ci => ci.Product)
+                .ThenInclude(p => p.Inventory)
             .FirstOrDefaultAsync(ci =>
                 ci.CartId == cartId &&
                 ci.CartItemId == cartItemId);

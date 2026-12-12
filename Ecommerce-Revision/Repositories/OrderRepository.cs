@@ -34,6 +34,9 @@ public class OrderRepository : IOrderRepository
             .Include(c => c.CartItems)
                 .ThenInclude(ci => ci.Product)
                     .ThenInclude(p => p.Category)
+            .Include(c => c.CartItems)
+                .ThenInclude(ci => ci.Product)
+                    .ThenInclude(p => p.Inventory)
             .FirstOrDefaultAsync(c => c.CustomerId == customerId);
     }
 
@@ -87,13 +90,14 @@ public class OrderRepository : IOrderRepository
     }
 
     public async Task<Order?> GetOrderForCancellationAsync(
-        int customerId,
-        int orderId)
+    int customerId,
+    int orderId)
     {
         return await _context.Orders
             .Include(o => o.Payment)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.Product)
+                    .ThenInclude(p => p.Inventory)
             .FirstOrDefaultAsync(o =>
                 o.OrderId == orderId &&
                 o.CustomerId == customerId);

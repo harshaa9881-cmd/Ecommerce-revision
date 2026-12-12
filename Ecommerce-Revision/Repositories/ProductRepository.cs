@@ -21,6 +21,7 @@ public class ProductRepository : IProductRepository
         return await _context.Products
             .AsNoTracking()
             .Include(p => p.Category)
+            .Include(p => p.Inventory)
             .OrderBy(p => p.ProductName)
             .ToListAsync();
     }
@@ -29,6 +30,7 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Products
             .Include(p => p.Category)
+            .Include(p => p.Inventory)
             .FirstOrDefaultAsync(p => p.ProductId == id);
     }
 
@@ -37,7 +39,8 @@ public class ProductRepository : IProductRepository
     {
         IQueryable<Product> query = _context.Products
             .AsNoTracking()
-            .Include(p => p.Category);
+            .Include(p => p.Category)
+            .Include(p => p.Inventory);
 
         // Keyword search
         if (!string.IsNullOrWhiteSpace(parameters.SearchTerm))
@@ -95,10 +98,10 @@ public class ProductRepository : IProductRepository
                     .ThenBy(p => p.ProductId),
 
             "stockquantity" => descending
-                ? query.OrderByDescending(p => p.StockQuantity)
-                    .ThenBy(p => p.ProductId)
-                : query.OrderBy(p => p.StockQuantity)
-                    .ThenBy(p => p.ProductId),
+    ? query.OrderByDescending(p => p.Inventory.QuantityAvailable)
+        .ThenBy(p => p.ProductId)
+    : query.OrderBy(p => p.Inventory.QuantityAvailable)
+        .ThenBy(p => p.ProductId),
 
             _ => descending
                 ? query.OrderByDescending(p => p.ProductName)

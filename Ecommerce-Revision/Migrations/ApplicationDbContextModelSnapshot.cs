@@ -363,9 +363,6 @@ namespace Ecommerce_Revision.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<int>("StockQuantity")
-                        .HasColumnType("int");
-
                     b.HasKey("ProductId");
 
                     b.HasIndex("CategoryId");
@@ -379,8 +376,6 @@ namespace Ecommerce_Revision.Migrations
                     b.ToTable("Products", t =>
                         {
                             t.HasCheckConstraint("CK_Products_Price", "[Price] > 0");
-
-                            t.HasCheckConstraint("CK_Products_StockQuantity", "[StockQuantity] >= 0");
                         });
                 });
 

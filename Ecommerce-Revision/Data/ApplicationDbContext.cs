@@ -145,9 +145,6 @@ public class ApplicationDbContext : DbContext
                     "CK_Products_Price",
                     "[Price] > 0");
 
-                t.HasCheckConstraint(
-                    "CK_Products_StockQuantity",
-                    "[StockQuantity] >= 0");
             });
             // Inventory configuration
             modelBuilder.Entity<Inventory>(entity =>

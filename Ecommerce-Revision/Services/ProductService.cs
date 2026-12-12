@@ -53,9 +53,14 @@ public class ProductService : IProductService
             ProductName = productName,
             Description = dto.Description?.Trim(),
             Price = dto.Price,
-            StockQuantity = dto.StockQuantity,
             CategoryId = dto.CategoryId,
-            IsActive = true
+            IsActive = true,
+
+            Inventory = new Inventory
+            {
+                QuantityAvailable = dto.StockQuantity,
+                LastUpdated = DateTime.UtcNow
+            }
         };
 
         await _productRepository.AddAsync(product);
@@ -163,7 +168,14 @@ public class ProductService : IProductService
         product.ProductName = productName;
         product.Description = dto.Description?.Trim();
         product.Price = dto.Price;
-        product.StockQuantity = dto.StockQuantity;
+        if (product.Inventory == null)
+        {
+            throw new InvalidOperationException(
+                "Inventory record not found for this product.");
+        }
+
+        product.Inventory.QuantityAvailable = dto.StockQuantity;
+        product.Inventory.LastUpdated = DateTime.UtcNow;
         product.CategoryId = dto.CategoryId;
         product.IsActive = dto.IsActive;
 
