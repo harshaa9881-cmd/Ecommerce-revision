@@ -32,6 +32,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Shipment> Shipments { get; set; }
 
+    public DbSet<Inventory> Inventories { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -147,6 +149,30 @@ public class ApplicationDbContext : DbContext
                     "CK_Products_StockQuantity",
                     "[StockQuantity] >= 0");
             });
+            // Inventory configuration
+            modelBuilder.Entity<Inventory>(entity =>
+            {
+                entity.HasKey(i => i.ProductId);
+
+                entity.Property(i => i.QuantityAvailable)
+                    .IsRequired();
+
+                entity.Property(i => i.LastUpdated)
+                    .HasDefaultValueSql("GETUTCDATE()");
+
+                entity.ToTable(t =>
+                {
+                    t.HasCheckConstraint(
+                        "CK_Inventories_QuantityAvailable",
+                        "[QuantityAvailable] >= 0");
+                });
+
+                entity.HasOne(i => i.Product)
+                    .WithOne(p => p.Inventory)
+                    .HasForeignKey<Inventory>(i => i.ProductId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
             // Indexes for catalogue search, sorting and filtering
             entity.HasIndex(p => p.ProductName);
 

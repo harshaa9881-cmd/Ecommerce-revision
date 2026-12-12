@@ -197,6 +197,27 @@ namespace Ecommerce_Revision.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("Ecommerce_Revision.Models.Inventory", b =>
+                {
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<int>("QuantityAvailable")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProductId");
+
+                    b.ToTable("Inventories", t =>
+                        {
+                            t.HasCheckConstraint("CK_Inventories_QuantityAvailable", "[QuantityAvailable] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Ecommerce_Revision.Models.Order", b =>
                 {
                     b.Property<int>("OrderId")
@@ -442,6 +463,17 @@ namespace Ecommerce_Revision.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Ecommerce_Revision.Models.Inventory", b =>
+                {
+                    b.HasOne("Ecommerce_Revision.Models.Product", "Product")
+                        .WithOne("Inventory")
+                        .HasForeignKey("Ecommerce_Revision.Models.Inventory", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Ecommerce_Revision.Models.Order", b =>
                 {
                     b.HasOne("Ecommerce_Revision.Models.Address", "ShippingAddress")
@@ -549,6 +581,9 @@ namespace Ecommerce_Revision.Migrations
             modelBuilder.Entity("Ecommerce_Revision.Models.Product", b =>
                 {
                     b.Navigation("CartItems");
+
+                    b.Navigation("Inventory")
+                        .IsRequired();
 
                     b.Navigation("OrderItems");
                 });
