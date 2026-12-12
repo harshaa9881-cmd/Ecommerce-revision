@@ -1,0 +1,17 @@
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Test and coverage output
+TestResults/
+coverage/
+
+# Environment and local secrets
+.env
+.env.*

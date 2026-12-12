@@ -43,12 +43,17 @@ public class ProductServiceTests
 
         Assert.Equal("Wireless Mouse", result.ProductName);
         Assert.Equal(799, result.Price);
-        Assert.Equal(50, result.StockQuantity);
         Assert.Equal(1, result.CategoryId);
         Assert.True(result.IsActive);
 
+        // Stock is now stored in the Inventory entity.
+        Assert.NotNull(result.Inventory);
+        Assert.Equal(50, result.Inventory.QuantityAvailable);
+        Assert.NotEqual(default, result.Inventory.LastUpdated);
+
         _repositoryMock.Verify(
-            r => r.AddAsync(It.IsAny<Product>()), Times.Once);
+            r => r.AddAsync(It.IsAny<Product>()),
+            Times.Once);
     }
 
     [Fact]
@@ -66,7 +71,8 @@ public class ProductServiceTests
             () => _service.CreateProductAsync(dto));
 
         _repositoryMock.Verify(
-            r => r.AddAsync(It.IsAny<Product>()), Times.Never);
+            r => r.AddAsync(It.IsAny<Product>()),
+            Times.Never);
     }
 
     [Fact]
@@ -84,7 +90,8 @@ public class ProductServiceTests
             () => _service.CreateProductAsync(dto));
 
         _repositoryMock.Verify(
-            r => r.AddAsync(It.IsAny<Product>()), Times.Never);
+            r => r.AddAsync(It.IsAny<Product>()),
+            Times.Never);
     }
 
     [Fact]
@@ -106,7 +113,62 @@ public class ProductServiceTests
             () => _service.CreateProductAsync(dto));
 
         _repositoryMock.Verify(
-            r => r.AddAsync(It.IsAny<Product>()), Times.Never);
+            r => r.AddAsync(It.IsAny<Product>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateProductAsync_ValidData_UpdatesInventory()
+    {
+        var product = new Product
+        {
+            ProductId = 1,
+            ProductName = "Wireless Mouse",
+            Description = "Old description",
+            Price = 799,
+            CategoryId = 1,
+            IsActive = true,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                QuantityAvailable = 50,
+                LastUpdated = DateTime.UtcNow.AddDays(-1)
+            }
+        };
+
+        var dto = new ProductUpdateDto
+        {
+            ProductName = "Updated Wireless Mouse",
+            Description = "Updated description",
+            Price = 999,
+            StockQuantity = 75,
+            CategoryId = 1,
+            IsActive = true
+        };
+
+        _repositoryMock
+            .Setup(r => r.GetByIdAsync(1))
+            .ReturnsAsync(product);
+
+        _repositoryMock
+            .Setup(r => r.CategoryExistsAsync(1))
+            .ReturnsAsync(true);
+
+        var result = await _service.UpdateProductAsync(1, dto);
+
+        Assert.True(result);
+        Assert.Equal("Updated Wireless Mouse", product.ProductName);
+        Assert.Equal(999, product.Price);
+
+        Assert.NotNull(product.Inventory);
+        Assert.Equal(75, product.Inventory.QuantityAvailable);
+        Assert.True(
+            product.Inventory.LastUpdated >
+            DateTime.UtcNow.AddMinutes(-1));
+
+        _repositoryMock.Verify(
+            r => r.UpdateAsync(product),
+            Times.Once);
     }
 
     [Fact]
@@ -130,9 +192,9 @@ public class ProductServiceTests
             () => _service.DeleteProductAsync(1));
 
         _repositoryMock.Verify(
-            r => r.DeleteAsync(It.IsAny<Product>()), Times.Never);
+            r => r.DeleteAsync(It.IsAny<Product>()),
+            Times.Never);
     }
-
 
     [Fact]
     public async Task SearchProductsAsync_ValidParameters_ReturnsPagedResult()
@@ -153,19 +215,27 @@ public class ProductServiceTests
         IReadOnlyList<Product> products =
         [
             new Product
-        {
-            ProductId = 1,
-            ProductName = "Wireless Mouse",
-            Price = 799,
-            StockQuantity = 10
-        },
-        new Product
-        {
-            ProductId = 2,
-            ProductName = "Gaming Mouse",
-            Price = 599,
-            StockQuantity = 5
-        }
+            {
+                ProductId = 1,
+                ProductName = "Wireless Mouse",
+                Price = 799,
+                Inventory = new Inventory
+                {
+                    ProductId = 1,
+                    QuantityAvailable = 10
+                }
+            },
+            new Product
+            {
+                ProductId = 2,
+                ProductName = "Gaming Mouse",
+                Price = 599,
+                Inventory = new Inventory
+                {
+                    ProductId = 2,
+                    QuantityAvailable = 5
+                }
+            }
         ];
 
         _repositoryMock
@@ -186,7 +256,6 @@ public class ProductServiceTests
             r => r.SearchAsync(parameters),
             Times.Once);
     }
-   
 
     [Theory]
     [InlineData(0)]
@@ -329,5 +398,4 @@ public class ProductServiceTests
             r => r.SearchAsync(It.IsAny<ProductQueryParameters>()),
             Times.Never);
     }
-
 }

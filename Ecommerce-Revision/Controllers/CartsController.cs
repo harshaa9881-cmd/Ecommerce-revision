@@ -1,12 +1,15 @@
 
+using System.Security.Claims;
 using Ecommerce_Revision.DTOs;
 using Ecommerce_Revision.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ecommerce_Revision.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize(Roles = "Customer")]
 public class CartsController : ControllerBase
 {
     private readonly ICartService _cartService;
@@ -16,10 +19,20 @@ public class CartsController : ControllerBase
         _cartService = cartService;
     }
 
-    // GET: api/Carts/1
+    private bool IsRequestingOwnCart(int customerId)
+    {
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        return int.TryParse(claim, out int authenticatedCustomerId)
+            && authenticatedCustomerId == customerId;
+    }
+
     [HttpGet("{customerId:int}")]
     public async Task<IActionResult> GetCart(int customerId)
     {
+        if (!IsRequestingOwnCart(customerId))
+            return Forbid();
+
         try
         {
             var cart = await _cartService.GetCartAsync(customerId);
@@ -35,12 +48,14 @@ public class CartsController : ControllerBase
         }
     }
 
-    // POST: api/Carts/1/items
     [HttpPost("{customerId:int}/items")]
     public async Task<IActionResult> AddItem(
         int customerId,
         AddCartItemDto dto)
     {
+        if (!IsRequestingOwnCart(customerId))
+            return Forbid();
+
         try
         {
             var cart = await _cartService.AddItemAsync(customerId, dto);
@@ -60,19 +75,19 @@ public class CartsController : ControllerBase
         }
     }
 
-    // PUT: api/Carts/1/items/5
     [HttpPut("{customerId:int}/items/{cartItemId:int}")]
     public async Task<IActionResult> UpdateItem(
         int customerId,
         int cartItemId,
         UpdateCartItemDto dto)
     {
+        if (!IsRequestingOwnCart(customerId))
+            return Forbid();
+
         try
         {
             bool updated = await _cartService.UpdateItemAsync(
-                customerId,
-                cartItemId,
-                dto);
+                customerId, cartItemId, dto);
 
             if (!updated)
                 return NotFound(new { message = "Cart item not found." });
@@ -93,17 +108,18 @@ public class CartsController : ControllerBase
         }
     }
 
-    // DELETE: api/Carts/1/items/5
     [HttpDelete("{customerId:int}/items/{cartItemId:int}")]
     public async Task<IActionResult> RemoveItem(
         int customerId,
         int cartItemId)
     {
+        if (!IsRequestingOwnCart(customerId))
+            return Forbid();
+
         try
         {
             bool deleted = await _cartService.RemoveItemAsync(
-                customerId,
-                cartItemId);
+                customerId, cartItemId);
 
             if (!deleted)
                 return NotFound(new { message = "Cart item not found." });

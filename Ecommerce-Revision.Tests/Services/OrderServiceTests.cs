@@ -66,10 +66,12 @@ public class OrderServiceTests
         Assert.Equal(200m, result.TotalAmount);
         Assert.Equal(OrderStatus.Confirmed, result.OrderStatus);
         Assert.Equal(PaymentStatus.Successful, result.PaymentStatus);
-        Assert.Equal(1, result.Items.Count);
+        Assert.Single(result.Items);
         Assert.Equal("Test Product", result.Items[0].ProductName);
 
-        Assert.Equal(8, cart.CartItems.First().Product.StockQuantity);
+        Assert.Equal(
+            8,
+            cart.CartItems.First().Product.Inventory.QuantityAvailable);
         Assert.Single(savedOrder.OrderItems);
         Assert.Equal(100m, savedOrder.OrderItems.First().UnitPrice);
 
@@ -116,7 +118,9 @@ public class OrderServiceTests
 
         // Assert
         Assert.Contains("Insufficient stock", exception.Message);
-        Assert.Equal(1, cart.CartItems.First().Product.StockQuantity);
+        Assert.Equal(
+            1,
+            cart.CartItems.First().Product.Inventory.QuantityAvailable);
 
         _repositoryMock.Verify(
             r => r.AddOrderAsync(It.IsAny<Order>()), Times.Never);
@@ -255,7 +259,7 @@ public class OrderServiceTests
         order.Payment!.PaymentStatus = PaymentStatus.Successful;
 
         var product = order.OrderItems.First().Product;
-        product.StockQuantity = 5;
+        product.Inventory.QuantityAvailable = 5;
 
         _repositoryMock
             .Setup(r => r.GetOrderForCancellationAsync(1, 1))
@@ -268,7 +272,7 @@ public class OrderServiceTests
         Assert.True(result);
         Assert.Equal(OrderStatus.Cancelled, order.OrderStatus);
         Assert.Equal(PaymentStatus.Refunded, order.Payment.PaymentStatus);
-        Assert.Equal(7, product.StockQuantity);
+        Assert.Equal(7, product.Inventory.QuantityAvailable);
 
         _repositoryMock.Verify(
             r => r.SaveChangesAsync(), Times.Once);
@@ -381,7 +385,12 @@ public class OrderServiceTests
             CategoryId = 1,
             ProductName = "Test Product",
             Price = 100m,
-            StockQuantity = stock,
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                QuantityAvailable = stock,
+                LastUpdated = DateTime.UtcNow
+            },
             IsActive = true,
             Category = new Category
             {
@@ -442,7 +451,12 @@ public class OrderServiceTests
             ProductId = 1,
             ProductName = "Test Product",
             Price = 100m,
-            StockQuantity = 5
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                QuantityAvailable = 5,
+                LastUpdated = DateTime.UtcNow
+            }
         };
 
         return new Order

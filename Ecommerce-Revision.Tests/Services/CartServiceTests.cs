@@ -531,8 +531,8 @@ public class CartServiceTests
     }
 
     private static Product CreateProduct(
-        int stockQuantity = 10,
-        bool isActive = true)
+    int stockQuantity = 10,
+    bool isActive = true)
     {
         return new Product
         {
@@ -541,8 +541,15 @@ public class CartServiceTests
             ProductName = "Test Product",
             Description = "Product used for unit testing",
             Price = 100m,
-            StockQuantity = stockQuantity,
             IsActive = isActive,
+
+            Inventory = new Inventory
+            {
+                ProductId = 1,
+                QuantityAvailable = stockQuantity,
+                LastUpdated = DateTime.UtcNow
+            },
+
             Category = new Category
             {
                 CategoryId = 1,
