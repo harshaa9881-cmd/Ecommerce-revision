@@ -1,0 +1,46 @@
+h1,
+h2,
+h5 {
+  color: #1e293b;
+}
+
+.summary-card {
+  border-radius: 12px;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.card-header {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.table th {
+  white-space: nowrap;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.table td {
+  color: #334155;
+}
+
+.stock-input {
+  max-width: 110px;
+  min-width: 85px;
+}
+
+  .stock-input:focus {
+    border-color: #647be8;
+    box-shadow: 0 0 0 0.2rem rgba(100, 123, 232, 0.15);
+  }
+
+.badge {
+  font-size: 0.78rem;
+  padding: 0.5rem 0.65rem;
+}
+
+.btn {
+  border-radius: 6px;
+}

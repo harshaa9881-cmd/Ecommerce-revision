@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
@@ -15,6 +15,14 @@ import {
   PagedResult
 } from '../models/product-query';
 
+interface ApiProduct extends Omit<Product, 'stockQuantity'> {
+  inventory?: {
+    productId: number;
+    quantityAvailable: number;
+    lastUpdated: string;
+  };
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -24,9 +32,18 @@ export class ProductService {
 
   private apiUrl = `${environment.apiUrl}/Products`;
 
+  private mapProduct(apiProduct: ApiProduct): Product {
+    return {
+      ...apiProduct,
+      stockQuantity: apiProduct.inventory?.quantityAvailable ?? 0
+    };
+  }
+
   // GET: api/Products
   getAllProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.apiUrl);
+    return this.http.get<ApiProduct[]>(this.apiUrl).pipe(
+      map(products => products.map(product => this.mapProduct(product)))
+    );
   }
 
   // GET: api/Products/search
@@ -60,20 +77,29 @@ export class ProductService {
       params = params.set('isActive', query.isActive);
     }
 
-    return this.http.get<PagedResult<Product>>(
+    return this.http.get<PagedResult<ApiProduct>>(
       `${this.apiUrl}/search`,
       { params }
+    ).pipe(
+      map(result => ({
+        ...result,
+        items: result.items.map(product => this.mapProduct(product))
+      }))
     );
   }
 
   // GET: api/Products/{id}
   getProductById(id: number): Observable<Product> {
-    return this.http.get<Product>(`${this.apiUrl}/${id}`);
+    return this.http.get<ApiProduct>(`${this.apiUrl}/${id}`).pipe(
+      map(product => this.mapProduct(product))
+    );
   }
 
   // POST: api/Products
   createProduct(product: ProductCreate): Observable<Product> {
-    return this.http.post<Product>(this.apiUrl, product);
+    return this.http.post<ApiProduct>(this.apiUrl, product).pipe(
+      map(result => this.mapProduct(result))
+    );
   }
 
   // PUT: api/Products/{id}

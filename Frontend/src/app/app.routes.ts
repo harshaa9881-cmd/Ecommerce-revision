@@ -17,6 +17,7 @@ import { Checkout } from './pages/checkout/checkout';
 import { OrderConfirmation } from './pages/order-confirmation/order-confirmation';
 import { OrderHistory } from './pages/orders/order-history';
 import { OrderDetails } from './pages/orders/order-details';
+import { Inventory } from './pages/inventory/inventory';
 
 export const routes: Routes = [
   {
@@ -68,6 +69,12 @@ export const routes: Routes = [
   {
     path: 'register',
     component: Register
+  },
+  {
+    path: 'admin/inventory',
+    component: Inventory,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Admin' }
   },
   {
     path: '**',

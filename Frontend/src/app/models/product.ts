@@ -1,5 +1,10 @@
-
 import { Category } from './category';
+
+export interface ProductInventory {
+  productId: number;
+  quantityAvailable: number;
+  lastUpdated: string;
+}
 
 export interface Product {
   productId: number;
@@ -10,6 +15,7 @@ export interface Product {
   categoryId: number;
   isActive: boolean;
   category?: Category;
+  inventory?: ProductInventory;
 }
 
 export interface ProductCreate {
