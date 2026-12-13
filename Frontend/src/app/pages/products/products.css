@@ -1,42 +1,195 @@
 
-.products-page {
-  padding: 30px;
+:host {
+  display: block;
+  width: 100%;
 }
 
-h1,
-h2,
-h4 {
-  color: #1e293b;
+section.container {
+  padding-bottom: 60px !important;
 }
 
-.card {
-  border-radius: 12px;
-}
-
-.card-header {
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.form-label {
-  font-weight: 500;
-  color: #334155;
-}
-
-.form-control,
-.form-select {
-  border-color: #cbd5e1;
-}
-
-  .form-control:focus,
-  .form-select:focus {
-    border-color: #647be8;
-    box-shadow: 0 0 0 0.2rem rgba(100, 123, 232, 0.15);
+  /* Product catalogue grid */
+  section.container > .row.g-4 {
+    display: flex;
+    align-items: stretch;
+    row-gap: 28px !important;
   }
 
-.btn {
-  border-radius: 6px;
-}
+    /* Each product column */
+    section.container > .row.g-4 > [class*="col-"] {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
 
-.alert {
-  border-radius: 8px;
+  /* Product card */
+  section.container app-product-card {
+    display: flex;
+    flex: 1 0 auto;
+    width: 100%;
+  }
+
+    section.container app-product-card .card {
+      width: 100%;
+      min-height: 400px;
+      border: 1px solid #e9edf5 !important;
+      border-radius: 18px !important;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+      section.container app-product-card .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1) !important;
+      }
+
+    section.container app-product-card .card-body {
+      display: flex;
+      flex-direction: column;
+      padding: 23px !important;
+    }
+
+    section.container app-product-card .card-title {
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    section.container app-product-card .card-text {
+      min-height: 45px;
+      line-height: 1.6;
+    }
+
+    section.container app-product-card h4 {
+      color: #4f46e5 !important;
+      font-size: 1.4rem;
+    }
+
+    section.container app-product-card .btn {
+      min-height: 46px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* Admin Edit/Delete buttons */
+    section.container app-product-card + .d-flex {
+      display: flex !important;
+      flex: 0 0 auto;
+      width: 100%;
+      gap: 10px !important;
+      margin-top: 12px !important;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+      section.container app-product-card + .d-flex .btn {
+        min-height: 44px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+
+  /* Pagination - keep it below all product cards and admin buttons */
+  section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 {
+    position: relative;
+    z-index: 2;
+    display: flex !important;
+    clear: both;
+    width: 100%;
+    margin-top: 40px !important;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    border-top: 1px solid #e5e7eb;
+    background: transparent;
+    gap: 15px;
+  }
+
+    section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 p {
+      margin-bottom: 0;
+    }
+
+    section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 .btn-group {
+      display: flex;
+      flex-wrap: nowrap;
+    }
+
+    section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+    }
+
+  /* Filters */
+  section.container .form-control,
+  section.container .form-select {
+    min-height: 48px;
+    border-radius: 10px;
+    border-color: #dbe1eb;
+  }
+
+    section.container .form-control:focus,
+    section.container .form-select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+  /* Product form */
+  section.container .card {
+    border-radius: 16px;
+  }
+
+  section.container .card-header {
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  section.container .form-label {
+    font-weight: 600;
+    color: #334155;
+  }
+
+  section.container .btn {
+    border-radius: 10px;
+  }
+
+/* Mobile layout */
+@media (max-width: 767px) {
+  section.container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+    section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 {
+      flex-direction: column;
+      align-items: flex-start !important;
+      margin-top: 30px !important;
+    }
+
+      section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 .btn-group {
+        width: 100%;
+      }
+
+      section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 .btn {
+        flex: 1;
+      }
+
+    /* Fix pagination divider overlapping product actions */
+    section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 {
+      border-top: none !important;
+      margin-top: 35px !important;
+      padding-top: 10px !important;
+      clear: both;
+    }
+
+    /* Keep product action buttons above the pagination */
+    section.container app-product-card + .d-flex {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 0 !important;
+    }
+
+    /* Keep pagination in normal document flow */
+    section.container > .d-flex.flex-wrap.justify-content-between.align-items-center.mt-4 {
+      position: static !important;
+    }
+
 }

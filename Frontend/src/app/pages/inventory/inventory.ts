@@ -12,6 +12,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Product } from '../../models/product';
 import { ProductUpdate } from '../../models/product';
 import { ProductService } from '../../services/product.service';
+
 @Component({
   selector: 'app-inventory',
   standalone: true,

@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -17,6 +17,7 @@ import {
   templateUrl: './order-details.html'
 })
 export class OrderDetails implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly orderService = inject(OrderService);
 
@@ -41,7 +42,9 @@ export class OrderDetails implements OnInit {
 
     if (!Number.isInteger(orderId) || orderId <= 0) {
       this.errorMessage = 'Invalid order number.';
+      this.cdr.detectChanges();
       this.isLoading = false;
+      this.cdr.detectChanges();
       return;
     }
 
@@ -52,12 +55,15 @@ export class OrderDetails implements OnInit {
     this.orderService.getOrderDetails(orderId).subscribe({
       next: order => {
         this.order = order;
+        this.cdr.detectChanges();
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to load order details.';
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -74,19 +80,25 @@ export class OrderDetails implements OnInit {
     }
 
     this.isCancelling = true;
+    this.cdr.detectChanges();
     this.errorMessage = '';
+    this.cdr.detectChanges();
     this.successMessage = '';
+    this.cdr.detectChanges();
 
     this.orderService.cancelOrder(orderId).subscribe({
       next: () => {
         this.successMessage = 'Order cancelled successfully.';
+        this.cdr.detectChanges();
         this.loadOrder(orderId);
         this.isCancelling = false;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to cancel this order.';
         this.isCancelling = false;
+        this.cdr.detectChanges();
       }
     });
   }

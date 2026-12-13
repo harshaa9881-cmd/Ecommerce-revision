@@ -1,5 +1,11 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  inject
+} from '@angular/core';
+
 import { CurrencyPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
@@ -18,6 +24,7 @@ export class CartPage implements OnInit {
   private cartService = inject(CartService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   cart: Cart | null = null;
   isLoading = false;
@@ -42,16 +49,19 @@ export class CartPage implements OnInit {
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.cdr.detectChanges();
 
     this.cartService.getCart(customerId).subscribe({
       next: response => {
         this.cart = response;
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage =
           error.error?.message || 'Cart not found.';
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -61,9 +71,7 @@ export class CartPage implements OnInit {
   }
 
   decreaseQuantity(item: Cart['items'][number]): void {
-    if (item.quantity <= 1) {
-      return;
-    }
+    if (item.quantity <= 1) return;
 
     this.updateQuantity(item, item.quantity - 1);
   }
@@ -87,10 +95,12 @@ export class CartPage implements OnInit {
       next: () => {
         this.successMessage = 'Cart quantity updated.';
         this.loadCart();
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to update cart quantity.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -110,10 +120,12 @@ export class CartPage implements OnInit {
       next: () => {
         this.successMessage = 'Item removed from cart.';
         this.loadCart();
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to remove item from cart.';
+        this.cdr.detectChanges();
       }
     });
   }

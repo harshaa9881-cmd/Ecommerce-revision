@@ -1,7 +1,57 @@
-.card {
-  border-radius: 12px;
+
+:host {
+  display: block;
 }
 
-.btn {
-  min-width: 34px;
+.card {
+  border-radius: 16px;
+  transition: box-shadow 0.2s ease;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+section.container > .d-flex h1 {
+  font-size: 2.1rem;
+}
+
+section.container .row > .col-lg-4 > .card {
+  position: sticky;
+  top: 100px;
+}
+
+section.container .row > .col-lg-4 .card-body {
+  padding: 26px !important;
+}
+
+section.container .row > .col-lg-4 h4 {
+  font-size: 1.25rem;
+}
+
+section.container .row > .col-lg-4 .btn {
+  padding: 12px;
+}
+
+section.container .row > .col-lg-8 .card {
+  border: 1px solid #edf0f5 !important;
+}
+
+section.container .row > .col-lg-8 h5 {
+  font-size: 1.05rem;
+}
+
+section.container .row > .col-lg-8 .btn-sm {
+  min-width: 36px;
+  padding: 6px 11px;
+}
+
+section.container .badge {
+  padding: 10px 15px;
+}
+
+@media (max-width: 991px) {
+  section.container .row > .col-lg-4 > .card {
+    position: static;
+  }
 }

@@ -2,7 +2,7 @@ import {
   Component,
   OnInit,
   DestroyRef,
-  inject
+  inject, ChangeDetectorRef
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -37,6 +37,7 @@ import { CartService } from '../../services/cart.service';
   styleUrl: './products.css'
 })
 export class Products implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
 
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
@@ -102,6 +103,7 @@ export class Products implements OnInit {
       )
       .subscribe(() => {
         this.pageNumber = 1;
+        this.cdr.detectChanges();
         this.loadProducts();
       });
 
@@ -113,7 +115,9 @@ export class Products implements OnInit {
   loadProducts(): void {
 
     this.isLoading = true;
+    this.cdr.detectChanges();
     this.errorMessage = '';
+    this.cdr.detectChanges();
 
     this.productService.searchProducts({
 
@@ -140,16 +144,22 @@ export class Products implements OnInit {
       next: (response) => {
 
         this.products = response.items;
+        this.cdr.detectChanges();
 
         this.totalCount = response.totalCount;
+        this.cdr.detectChanges();
 
         this.pageNumber = response.pageNumber;
+        this.cdr.detectChanges();
 
         this.pageSize = response.pageSize;
+        this.cdr.detectChanges();
 
         this.totalPages = response.totalPages;
+        this.cdr.detectChanges();
 
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
 
       error: (error) => {
@@ -161,6 +171,7 @@ export class Products implements OnInit {
           'Unable to load products. Please try again later.';
 
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
 
     });
@@ -171,6 +182,7 @@ export class Products implements OnInit {
     this.categoryService.getAllCategories().subscribe({
       next: (response) => {
         this.categories = response.filter(category => category.isActive);
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error('Error loading categories:', error);
@@ -189,6 +201,7 @@ export class Products implements OnInit {
   // Category, price and sorting changes.
   onFilterChange(): void {
     this.pageNumber = 1;
+    this.cdr.detectChanges();
     this.loadProducts();
   }
 
@@ -200,6 +213,7 @@ export class Products implements OnInit {
     }
 
     this.pageNumber = page;
+    this.cdr.detectChanges();
     this.loadProducts();
   }
 
@@ -207,14 +221,21 @@ export class Products implements OnInit {
   clearFilters(): void {
 
     this.searchText = '';
+    this.cdr.detectChanges();
     this.filterCategoryId = null;
+    this.cdr.detectChanges();
     this.minPrice = null;
+    this.cdr.detectChanges();
     this.maxPrice = null;
+    this.cdr.detectChanges();
 
     this.sortBy = 'ProductName';
+    this.cdr.detectChanges();
     this.sortOrder = 'asc';
+    this.cdr.detectChanges();
 
     this.pageNumber = 1;
+    this.cdr.detectChanges();
 
     this.loadProducts();
   }
@@ -225,6 +246,7 @@ export class Products implements OnInit {
 
     if (!name) {
       this.errorMessage = 'Product name is required.';
+      this.cdr.detectChanges();
       return;
     }
 
@@ -241,8 +263,11 @@ export class Products implements OnInit {
     }
 
     this.isSaving = true;
+    this.cdr.detectChanges();
     this.errorMessage = '';
+    this.cdr.detectChanges();
     this.successMessage = '';
+    this.cdr.detectChanges();
 
     const productData: ProductCreate = {
       productName: name,
@@ -257,6 +282,7 @@ export class Products implements OnInit {
       this.productService.createProduct(productData).subscribe({
         next: () => {
           this.successMessage = 'Product created successfully.';
+          this.cdr.detectChanges();
           this.resetForm();
           this.loadProducts();
         },
@@ -278,6 +304,7 @@ export class Products implements OnInit {
       ).subscribe({
         next: () => {
           this.successMessage = 'Product updated successfully.';
+          this.cdr.detectChanges();
           this.resetForm();
           this.loadProducts();
         },
@@ -292,15 +319,24 @@ export class Products implements OnInit {
   // Load the selected product into the form
   editProduct(product: Product): void {
     this.editingProductId = product.productId;
+    this.cdr.detectChanges();
     this.productName = product.productName;
+    this.cdr.detectChanges();
     this.description = product.description ?? '';
+    this.cdr.detectChanges();
     this.price = product.price;
+    this.cdr.detectChanges();
     this.stockQuantity = product.stockQuantity;
+    this.cdr.detectChanges();
     this.categoryId = product.categoryId;
+    this.cdr.detectChanges();
     this.isActive = product.isActive;
+    this.cdr.detectChanges();
 
     this.errorMessage = '';
+    this.cdr.detectChanges();
     this.successMessage = '';
+    this.cdr.detectChanges();
   }
 
   // Delete a product
@@ -314,11 +350,14 @@ export class Products implements OnInit {
     }
 
     this.errorMessage = '';
+    this.cdr.detectChanges();
     this.successMessage = '';
+    this.cdr.detectChanges();
 
     this.productService.deleteProduct(product.productId).subscribe({
       next: () => {
         this.successMessage = 'Product deleted successfully.';
+        this.cdr.detectChanges();
         this.loadProducts();
       },
       error: (error) => {
@@ -336,19 +375,28 @@ export class Products implements OnInit {
       error.error?.message || 'Unable to save product.';
 
     this.isSaving = false;
+    this.cdr.detectChanges();
   }
 
   // Clear the product form
   resetForm(): void {
     this.productName = '';
+    this.cdr.detectChanges();
     this.description = '';
+    this.cdr.detectChanges();
     this.price = null;
+    this.cdr.detectChanges();
     this.stockQuantity = null;
+    this.cdr.detectChanges();
     this.categoryId = null;
+    this.cdr.detectChanges();
     this.isActive = true;
+    this.cdr.detectChanges();
 
     this.editingProductId = null;
+    this.cdr.detectChanges();
     this.isSaving = false;
+    this.cdr.detectChanges();
   }
 
   // Handle Add to Cart event
@@ -358,11 +406,14 @@ export class Products implements OnInit {
 
     if (!customerId) {
       this.cartErrorMessage = 'Please login to add products to your cart.';
+      this.cdr.detectChanges();
       this.cartMessage = '';
+      this.cdr.detectChanges();
       return;
     }
 
     this.cartErrorMessage = '';
+    this.cdr.detectChanges();
 
     this.cartService.addItem(
       customerId,
@@ -371,12 +422,17 @@ export class Products implements OnInit {
     ).subscribe({
       next: cart => {
         this.cartCount = cart.totalQuantity;
+        this.cdr.detectChanges();
         this.cartMessage = `${product.productName} added to cart.`;
+        this.cdr.detectChanges();
         this.cartErrorMessage = '';
+        this.cdr.detectChanges();
       },
       error: () => {
         this.cartErrorMessage = 'Unable to add product to cart.';
+        this.cdr.detectChanges();
         this.cartMessage = '';
+        this.cdr.detectChanges();
       }
     });
   }

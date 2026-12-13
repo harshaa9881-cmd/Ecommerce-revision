@@ -4,14 +4,26 @@
   min-height: 100%;
 }
 
+section.container > .mb-4 h1 {
+  font-size: 2.1rem;
+}
+
 .card {
-  border-radius: 12px;
+  border-radius: 16px;
+}
+
+.card-body {
+  padding: 25px;
+}
+
+.card h5 {
+  font-size: 1.1rem;
 }
 
 .table th {
   white-space: nowrap;
-  font-size: 0.875rem;
-  color: #495057;
+  font-size: 0.85rem;
+  color: #475569;
 }
 
 .table td {
@@ -19,9 +31,32 @@
 }
 
 .form-control {
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.9rem;
 }
 
 .btn {
-  border-radius: 7px;
+  border-radius: 9px;
+}
+
+.table-responsive {
+  border-radius: 10px;
+}
+
+.table tbody tr {
+  transition: background 0.2s ease;
+}
+
+  .table tbody tr:hover {
+    background: #f8faff;
+  }
+
+.table .btn {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding: 18px;
+  }
 }

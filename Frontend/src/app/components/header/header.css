@@ -1,18 +1,94 @@
 
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
 .navbar {
-  min-height: 68px;
+  min-height: 76px;
+  padding: 12px 0;
+  background: #111827 !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16) !important;
 }
 
 .navbar-brand {
-  letter-spacing: 0.3px;
+  color: #fff !important;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+  .navbar-brand:hover {
+    color: #c7d2fe !important;
+  }
+
+.navbar-nav {
+  align-items: center;
+  gap: 5px;
 }
 
 .nav-link {
-  margin-left: 12px;
-  font-weight: 500;
+  position: relative;
+  margin: 0 4px;
+  padding: 9px 13px !important;
+  border-radius: 9px;
+  color: #cbd5e1 !important;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
+  .nav-link:hover,
   .nav-link.active {
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff !important;
+  }
+
+  .nav-link.active {
     font-weight: 700;
   }
+
+.navbar-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.navbar .badge {
+  margin-left: 4px;
+  background: #4f46e5 !important;
+}
+
+.navbar .btn-outline-light {
+  border-radius: 9px;
+  padding: 8px 17px;
+}
+
+.navbar-toggler {
+  border-color: rgba(255,255,255,0.3);
+}
+
+  .navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.15);
+  }
+
+@media (max-width: 991px) {
+  .navbar-nav {
+    align-items: stretch;
+    padding: 15px 0;
+  }
+
+  .nav-link {
+    margin: 2px 0;
+  }
+
+  .navbar-text {
+    padding: 10px 13px;
+  }
+
+  .navbar .btn {
+    margin-left: 0 !important;
+    width: fit-content;
+  }
+}

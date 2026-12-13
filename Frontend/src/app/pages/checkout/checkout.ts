@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import {
   CurrencyPipe
 } from '@angular/common';
@@ -27,6 +27,7 @@ import {
   templateUrl: './checkout.html'
 })
 export class Checkout implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly cartService = inject(CartService);
@@ -94,16 +95,20 @@ export class Checkout implements OnInit {
     this.cartService.getCart(customerId).subscribe({
       next: cart => {
         this.cart = cart;
+        this.cdr.detectChanges();
         this.isLoading = false;
+        this.cdr.detectChanges();
 
         if (!cart.items.length) {
           this.errorMessage = 'Your cart is empty.';
+          this.cdr.detectChanges();
         }
       },
       error: error => {
         this.errorMessage =
           error.error?.message || 'Unable to load your cart.';
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -125,6 +130,7 @@ export class Checkout implements OnInit {
 
   submitCheckout(): void {
     this.errorMessage = '';
+    this.cdr.detectChanges();
 
     if (this.form.invalid || !this.cart?.items.length) {
       this.form.markAllAsTouched();
@@ -153,6 +159,7 @@ export class Checkout implements OnInit {
     };
 
     this.isSubmitting = true;
+    this.cdr.detectChanges();
 
     this.orderService.checkout(request).subscribe({
       next: order => {
@@ -167,6 +174,7 @@ export class Checkout implements OnInit {
           error.error?.message ||
           'Checkout failed. Please try again.';
         this.isSubmitting = false;
+        this.cdr.detectChanges();
       }
     });
   }

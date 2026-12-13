@@ -1,28 +1,94 @@
-.home {
-  text-align: center;
-  padding: 100px 20px;
+
+:host {
+  display: block;
 }
 
+.home {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 76px);
+  padding: 90px 24px;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  background: linear-gradient( 115deg, rgba(15, 23, 42, 0.88), rgba(49, 46, 129, 0.72) ), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=85') center / cover no-repeat;
+}
+
+  .home::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient( circle at 50% 45%, rgba(99, 102, 241, 0.22), transparent 65% );
+  }
+
   .home h1 {
-    font-size: 36px;
-    color: #1e293b;
+    max-width: 850px;
+    margin-bottom: 22px;
+    color: #fff;
+    font-size: clamp(2.5rem, 6vw, 4.8rem);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -2px;
+    animation: homeFadeUp 0.8s ease both;
   }
 
   .home p {
-    color: #64748b;
-    font-size: 18px;
-    margin: 20px 0;
+    max-width: 650px;
+    margin: 0 auto 34px;
+    color: #e2e8f0;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.8;
+    animation: homeFadeUp 1s ease both;
   }
 
 .shop-button {
-  display: inline-block;
-  background-color: #2563eb;
-  color: white;
-  padding: 12px 25px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 190px;
+  padding: 15px 28px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 12px;
+  background: #6366f1;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
   text-decoration: none;
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.3);
+  transition: all 0.25s ease;
+  animation: homeFadeUp 1.2s ease both;
 }
 
   .shop-button:hover {
-    background-color: #1d4ed8;
+    background: #4f46e5;
+    color: #fff;
+    transform: translateY(-4px);
+    box-shadow: 0 17px 35px rgba(79, 70, 229, 0.4);
   }
+
+@keyframes homeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 576px) {
+  .home {
+    min-height: calc(100vh - 70px);
+    padding: 65px 20px;
+  }
+
+    .home h1 {
+      letter-spacing: -1px;
+    }
+}

@@ -98,10 +98,10 @@ public class ProductRepository : IProductRepository
                     .ThenBy(p => p.ProductId),
 
             "stockquantity" => descending
-    ? query.OrderByDescending(p => p.Inventory.QuantityAvailable)
-        .ThenBy(p => p.ProductId)
-    : query.OrderBy(p => p.Inventory.QuantityAvailable)
-        .ThenBy(p => p.ProductId),
+                ? query.OrderByDescending(p => p.Inventory.QuantityAvailable)
+                    .ThenBy(p => p.ProductId)
+                : query.OrderBy(p => p.Inventory.QuantityAvailable)
+                    .ThenBy(p => p.ProductId),
 
             _ => descending
                 ? query.OrderByDescending(p => p.ProductName)

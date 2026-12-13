@@ -1,7 +1,8 @@
 
 import {
   ApplicationConfig,
-  provideBrowserGlobalErrorListeners
+  provideBrowserGlobalErrorListeners,
+  provideZoneChangeDetection
 } from '@angular/core';
 
 import { provideRouter } from '@angular/router';
@@ -16,7 +17,13 @@ import { authInterceptor } from './interceptors/auth.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+
+    // Restore automatic change detection for
+    // asynchronous HTTP subscription callbacks.
+    provideZoneChangeDetection(),
+
     provideRouter(routes),
+
     provideHttpClient(
       withInterceptors([authInterceptor])
     )

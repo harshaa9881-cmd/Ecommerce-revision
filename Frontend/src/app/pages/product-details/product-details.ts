@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
@@ -13,6 +13,7 @@ import { ProductService } from '../../services/product.service';
   templateUrl: './product-details.html'
 })
 export class ProductDetails implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
 
@@ -28,7 +29,9 @@ export class ProductDetails implements OnInit {
     ).subscribe({
       next: product => {
         this.product = product;
+        this.cdr.detectChanges();
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage =
@@ -36,6 +39,7 @@ export class ProductDetails implements OnInit {
             ? 'Product not found.'
             : 'Unable to load product details.';
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
